@@ -1,0 +1,24 @@
+# Deployed-site smoke (harness-lab verify.py checks this workflow on the merge commit when the repo has it).
+name: smoke
+on:
+  workflow_run:
+    workflows: [pages]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.repository != 'dioletone/loop-template' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund @playwright/test@1
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/smoke --grep @smoke --reporter=line
+        env:
+          BASE_URL: "{{PAGES_URL}}"

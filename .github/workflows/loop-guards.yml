@@ -1,0 +1,21 @@
+# Daily Build Loop guards (docs/loop-architecture.md §3). Copied to .github/workflows/ by the template.
+# Required status checks on main: ci, test-lock, diff-size. The loop never edits this file (gate files → needs-human).
+name: loop-guards
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - run: python3 .loop/ci/test_lock.py "origin/${{ github.base_ref }}"
+  diff-size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - run: python3 .loop/ci/diff_size.py "origin/${{ github.base_ref }}"

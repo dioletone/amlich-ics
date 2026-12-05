@@ -1,0 +1,5 @@
+{
+  "features": [
+    {"id": "F-example", "title": "Replace with the first user-visible feature", "must": true, "passes": false}
+  ]
+}

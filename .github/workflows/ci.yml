@@ -1,0 +1,36 @@
+# Week-1 gates (harness-lab docs/quality-rollout.md). Actions pinned to commit SHAs, verified 2026-12-05.
+name: ci
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: PR title is a Conventional Commit
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s' "$TITLE" | grep -Eq '^(feat|fix|docs|refactor|perf|test|chore|ci|build|style|revert)(\([a-z0-9-]+\))?!?: .{3,}' \
+            || { echo "PR title must be a Conventional Commit, got: $TITLE"; exit 1; }
+      - name: JS syntax
+        run: find . \( -name '*.js' -o -name '*.mjs' \) -not -path './node_modules/*' -not -path './tests/smoke/*' -print0 | xargs -0 -n1 node --check
+      - name: Unit + acceptance tests
+        run: node --test "tests/**/*.test.mjs"
+      - name: features.json is valid
+        run: node -e 'const f=JSON.parse(require("fs").readFileSync("features.json","utf8")).features; if(!Array.isArray(f)||!f.every(x=>x.id&&x.title&&typeof x.passes==="boolean")) process.exit(1)'
+      - name: Scan for secrets
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
