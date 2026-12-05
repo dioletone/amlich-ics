@@ -1,8 +1,8 @@
-# {{NAME}}
+# Âm lịch ICS
 
-{{TAGLINE}}
+Turn giỗ, rằm and Tết into calendar files for Google, Apple or Outlook — built in your browser, no account.
 
-Live: {{PAGES_URL}}
+Live: https://dioletone.github.io/amlich-ics/
 
 ## How it is built
 
