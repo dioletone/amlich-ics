@@ -1,6 +1,6 @@
 # AGENTS.md — map for coding agents
 
-{{NAME}}: {{TAGLINE}}. A static site on GitHub Pages ({{PAGES_URL}}), plain HTML/CSS/JS, Node 22 for tests only.
+Âm lịch ICS: Turn giỗ, rằm and Tết into calendar files for Google, Apple or Outlook — built in your browser, no account.. A static site on GitHub Pages (https://dioletone.github.io/amlich-ics/), plain HTML/CSS/JS, Node 22 for tests only.
 
 ## Start here
 1. `./init.sh` — runs every test, then serves the site on :8000.

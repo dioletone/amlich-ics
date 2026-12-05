@@ -1,5 +1,12 @@
-{
-  "features": [
-    {"id": "F-example", "title": "Replace with the first user-visible feature", "must": true, "passes": false}
-  ]
-}
+{"features":[
+{"id":"F-01","title":"Solar <-> lunar date conversion (Ho Ngoc Duc algorithm, UTC+7) passes the locked oracle table in amlich-oracle.md, incl. VN-vs-CN divergence years and leap months","must":true,"passes":false},
+{"id":"F-02","title":"Single giỗ: enter a lunar day/month (+ name) and get a valid RFC 5545 .ics with the next occurrence as an all-day event","must":true,"passes":false},
+{"id":"F-03","title":"Yearly lunar recurrence: the .ics expands a lunar anniversary into explicit all-day VEVENTs for a configurable span (default 10 years), stable UIDs so re-imports do not duplicate","must":true,"passes":false},
+{"id":"F-04","title":"Leap-month policy: giỗ recorded in a leap month is observed on the same day of the regular month (default, configurable to 'both'); day 30 in a 29-day month falls back to day 29 (configurable to 'next day')","must":true,"passes":false},
+{"id":"F-05","title":"Tết feed preset: mùng 1-3 Tết, 23 tháng Chạp (ông Công ông Táo), giao thừa (last day of month 12, 29 or 30)","must":true,"passes":false},
+{"id":"F-06","title":"Rằm & mùng 1 feed preset: every lunar month's day 1 and day 15, including leap months, optional Vu Lan (15/7) and Trung Thu (15/8)","must":false,"passes":false},
+{"id":"F-07","title":"Client-side form (vi/en) to build a list of giỗ + presets and download one .ics file; no network calls with user data","must":true,"passes":false},
+{"id":"F-08","title":"Shareable link: the event list is encoded into the URL fragment (#...) so the page reopens with the same list, nothing sent to a server","must":true,"passes":false},
+{"id":"F-09","title":"Optional VALARM reminder (day before, configurable) on each generated event","must":false,"passes":false},
+{"id":"F-10","title":"Static pre-built subscription feeds (Tết, rằm/mùng 1) published as .ics on GitHub Pages and regenerated yearly by CI, with 'Add to Google/Apple/Outlook' links","must":false,"passes":false}
+]}

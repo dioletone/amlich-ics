@@ -21,4 +21,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test tests/smoke --grep @smoke --reporter=line
         env:
-          BASE_URL: "{{PAGES_URL}}"
+          BASE_URL: "https://dioletone.github.io/amlich-ics/"
