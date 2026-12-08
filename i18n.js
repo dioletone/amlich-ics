@@ -6,6 +6,11 @@ export const strings = {
     toggle: "English",
     todayLunar: "Hôm nay theo âm lịch:",
     leapMonth: "(tháng nhuận)",
+    tetOngTao: "Ông Công ông Táo (23 tháng Chạp)",
+    tetGiaoThua: "Giao thừa",
+    tetMung1: "Mùng 1 Tết",
+    tetMung2: "Mùng 2 Tết",
+    tetMung3: "Mùng 3 Tết",
   },
   en: {
     title: "Âm lịch ICS",
@@ -13,6 +18,11 @@ export const strings = {
     toggle: "Tiếng Việt",
     todayLunar: "Today in the lunar calendar:",
     leapMonth: "(leap month)",
+    tetOngTao: "Kitchen Gods' Day (23rd of the 12th lunar month)",
+    tetGiaoThua: "Lunar New Year's Eve",
+    tetMung1: "Lunar New Year (Tết), day 1",
+    tetMung2: "Lunar New Year (Tết), day 2",
+    tetMung3: "Lunar New Year (Tết), day 3",
   },
 };
 
