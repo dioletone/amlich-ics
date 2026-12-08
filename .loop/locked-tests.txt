@@ -1,2 +1,3 @@
 395e9aed82694f054a0c8d7b8e4186829a2672982d66d09cb7fa700cd0ea6441  tests/acceptance/issue-5-i18n.test.mjs
 ff3df16e6efd3f5b34e51d082c58f32c2b19f3071061c6d71e2ac6c5ddcb784f  tests/acceptance/issue-8-share.test.mjs
+90d94b2e832808b6cef7877553b6b7014922f51283180bfe69866a6b0af180d2  tests/acceptance/issue-9-amlich.test.mjs

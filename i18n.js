@@ -4,11 +4,15 @@ export const strings = {
     title: "Âm lịch ICS",
     intro: "Đưa ngày giỗ, rằm và Tết vào lịch Google, Apple hoặc Outlook — tạo ngay trong trình duyệt, không cần tài khoản.",
     toggle: "English",
+    todayLunar: "Hôm nay theo âm lịch:",
+    leapMonth: "(tháng nhuận)",
   },
   en: {
     title: "Âm lịch ICS",
     intro: "Turn giỗ, rằm and Tết into calendar files for Google, Apple or Outlook — built in your browser, no account.",
     toggle: "Tiếng Việt",
+    todayLunar: "Today in the lunar calendar:",
+    leapMonth: "(leap month)",
   },
 };
 
