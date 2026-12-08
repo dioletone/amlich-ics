@@ -3,3 +3,4 @@ ff3df16e6efd3f5b34e51d082c58f32c2b19f3071061c6d71e2ac6c5ddcb784f  tests/acceptan
 90d94b2e832808b6cef7877553b6b7014922f51283180bfe69866a6b0af180d2  tests/acceptance/issue-9-amlich.test.mjs
 11a17316ce58c25b5805ed8584b92e15315916ed3c1dca1cafebc33d42c62f34  tests/acceptance/issue-10-ics.test.mjs
 43087d968508ac25f064bccfa88ab44ffbf8f2ed94395e508c3e0f0adb9a6192  tests/acceptance/issue-15-lunar-to-solar.test.mjs
+084f75e6606eff99cce855cc386d57a7d5742ef3e92d74a1f1189ddae81ed467  tests/acceptance/issue-16-tet-presets.test.mjs
