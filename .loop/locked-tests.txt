@@ -1,0 +1,1 @@
+395e9aed82694f054a0c8d7b8e4186829a2672982d66d09cb7fa700cd0ea6441  tests/acceptance/issue-5-i18n.test.mjs
