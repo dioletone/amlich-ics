@@ -105,3 +105,63 @@ export function solarToLunar(dd, mm, yy) {
   if (month >= 11 && diff < 4) year -= 1;
   return { day, month, year, leap };
 }
+
+/** Proleptic Gregorian (or Julian before 1582-10-15) date of a Julian day number. */
+export function jdToDate(jd) {
+  let a, b, c;
+  if (jd > 2299160) {
+    a = jd + 32044;
+    b = INT((4 * a + 3) / 146097);
+    c = a - INT((b * 146097) / 4);
+  } else {
+    b = 0;
+    c = jd + 32082;
+  }
+  const d = INT((4 * c + 3) / 1461);
+  const e = c - INT((1461 * d) / 4);
+  const m = INT((5 * e + 2) / 153);
+  return {
+    day: e - INT((153 * m + 2) / 5) + 1,
+    month: m + 3 - 12 * INT(m / 10),
+    year: b * 100 + d - 4800 + INT(m / 10),
+  };
+}
+
+/**
+ * Convert a Vietnamese lunar date to the solar (Gregorian) date it falls on.
+ * Returns null when the date does not exist: a leap month the year does not have,
+ * or day 30 of a 29-day month.
+ */
+export function lunarToSolar(day, month, year, leap = false) {
+  const ints = [day, month, year].every(Number.isInteger);
+  if (!ints || day < 1 || day > 30 || month < 1 || month > 12) return null;
+  let a11;
+  let b11;
+  if (month < 11) {
+    a11 = lunarMonth11(year - 1);
+    b11 = lunarMonth11(year);
+  } else {
+    a11 = lunarMonth11(year);
+    b11 = lunarMonth11(year + 1);
+  }
+  const k = INT(0.5 + (a11 - 2415021.076998695) / 29.530588853);
+  let off = month - 11;
+  if (off < 0) off += 12;
+  if (b11 - a11 > 365) {
+    const leapOff = leapMonthOffset(a11);
+    let leapMonth = leapOff - 2;
+    if (leapMonth < 0) leapMonth += 12;
+    if (leap && month !== leapMonth) return null;
+    if (leap || off >= leapOff) off += 1;
+  } else if (leap) {
+    return null;
+  }
+  const monthStart = newMoonDay(k + off);
+  const solar = jdToDate(monthStart + day - 1);
+  // Reject day 30 of a 29-day month (it would spill into the next lunar month).
+  const check = solarToLunar(solar.day, solar.month, solar.year);
+  if (check.day !== day || check.month !== month || check.year !== year || check.leap !== Boolean(leap)) {
+    return null;
+  }
+  return solar;
+}
