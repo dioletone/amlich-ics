@@ -16,6 +16,11 @@ export const strings = {
     ramVuLan: "Vu Lan (rằm tháng 7)",
     ramTrungThu: "Trung Thu (rằm tháng 8)",
     ramLeap: "{n} nhuận",
+    gioName: "Tên người đã khuất",
+    gioDay: "Ngày âm lịch (1-30)",
+    gioMonth: "Tháng âm lịch (1-12)",
+    gioLeap: "Tháng nhuận",
+    gioAdd: "Thêm ngày giỗ",
   },
   en: {
     title: "Âm lịch ICS",
@@ -33,6 +38,11 @@ export const strings = {
     ramVuLan: "Vu Lan (15th of the 7th lunar month)",
     ramTrungThu: "Mid-Autumn Festival (15th of the 8th lunar month)",
     ramLeap: "{n} (leap)",
+    gioName: "Name",
+    gioDay: "Lunar day (1-30)",
+    gioMonth: "Lunar month (1-12)",
+    gioLeap: "Leap month",
+    gioAdd: "Add giỗ",
   },
 };
 
