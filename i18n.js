@@ -21,6 +21,7 @@ export const strings = {
     gioMonth: "Tháng âm lịch (1-12)",
     gioLeap: "Tháng nhuận",
     gioAdd: "Thêm ngày giỗ",
+    downloadIcs: "Tải file .ics",
   },
   en: {
     title: "Âm lịch ICS",
@@ -43,6 +44,7 @@ export const strings = {
     gioMonth: "Lunar month (1-12)",
     gioLeap: "Leap month",
     gioAdd: "Add giỗ",
+    downloadIcs: "Download .ics file",
   },
 };
 

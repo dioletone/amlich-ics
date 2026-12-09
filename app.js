@@ -1,6 +1,8 @@
 import { STORAGE_KEY, applyLang, pickLang } from "./i18n.js";
 import { solarToLunar } from "./amlich.js";
 import { decodeList, encodeList } from "./share.js";
+import { buildIcs } from "./ics.js";
+import { listEvents } from "./calendar.js";
 
 function readStored() {
   try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
@@ -40,7 +42,23 @@ function renderGio() {
     }
     ul.append(li);
   }
+  const btn = document.getElementById("download-ics");
+  if (btn) btn.disabled = list.gio.length === 0 && list.presets.length === 0;
   applyLang(document, lang);
+}
+
+function downloadIcs() {
+  if (list.gio.length === 0 && list.presets.length === 0) return;
+  const from = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+  const ics = buildIcs(listEvents(list, { from, lang }));
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.setAttribute("href", url);
+  a.setAttribute("download", "amlich.ics");
+  document.body.append(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 function loadFromHash() {
@@ -73,3 +91,5 @@ document.getElementById("lang-toggle")?.addEventListener("click", () => {
   store(lang);
   applyLang(document, lang);
 });
+
+document.getElementById("download-ics")?.addEventListener("click", downloadIcs);
