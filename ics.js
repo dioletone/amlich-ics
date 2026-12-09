@@ -1,5 +1,6 @@
 // RFC 5545 serializer for all-day events. Pure: no DOM, no network.
 // buildIcs(events, { now }) -> string, where each event is { uid, date: 'YYYY-MM-DD', summary, description? }.
+// `alarm: { daysBefore }` (integer 1-30) adds a DISPLAY VALARM to every event.
 // `now` (a Date) sets DTSTAMP; it defaults to the current time and can be injected for deterministic output.
 
 const CRLF = "\r\n";
@@ -52,7 +53,15 @@ const formatDate = (t) => `${pad(t.getUTCFullYear(), 4)}${pad(t.getUTCMonth() + 
 const formatStamp = (t) =>
   `${formatDate(t)}T${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}${pad(t.getUTCSeconds())}Z`;
 
-export function buildIcs(events, { now = new Date() } = {}) {
+export function buildIcs(events, { now = new Date(), alarm = null } = {}) {
+  let alarmDays = null;
+  if (alarm != null) {
+    const n = alarm.daysBefore;
+    if (!Number.isInteger(n) || n < 1 || n > 30) {
+      throw new RangeError(`alarm.daysBefore must be an integer from 1 to 30: ${n}`);
+    }
+    alarmDays = n;
+  }
   const stamp = formatStamp(now);
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:${PRODID}`, "CALSCALE:GREGORIAN"];
   for (const ev of events) {
@@ -69,7 +78,17 @@ export function buildIcs(events, { now = new Date() } = {}) {
     if (ev.description != null && ev.description !== "") {
       lines.push(`DESCRIPTION:${escapeText(ev.description)}`);
     }
-    lines.push("TRANSP:TRANSPARENT", "END:VEVENT");
+    lines.push("TRANSP:TRANSPARENT");
+    if (alarmDays !== null) {
+      lines.push(
+        "BEGIN:VALARM",
+        "ACTION:DISPLAY",
+        `TRIGGER:-P${alarmDays}D`,
+        `DESCRIPTION:${escapeText(ev.summary)}`,
+        "END:VALARM",
+      );
+    }
+    lines.push("END:VEVENT");
   }
   lines.push("END:VCALENDAR");
   return lines.map(foldLine).join(CRLF) + CRLF;
