@@ -8,3 +8,4 @@ cce31c34a215af8ecec05d4b54e5f2112a885d527ec167416e092bcb4f2a160b  tests/acceptan
 4dcbd906fda4a58d9b5c7263ed6cd5bc218a789ddd8a7d42c9068692a28879c4  tests/acceptance/issue-18-gio.test.mjs
 882e450a0b20c586d1e05c374f66776895af086a10ad7051a9a57d0e15449870  tests/acceptance/issue-19-alarm.test.mjs
 a0483a602e54262575ee6f5f04370a3916784337133ee84b30214bbc2a108110  tests/acceptance/issue-20-gio-form.test.mjs
+c6a2ac1cd3bea3a802b5d2161ba1d536fde3c6aa10d314dc2eb77e4d3ffa105e  tests/acceptance/issue-25-download-ics.test.mjs
