@@ -11,6 +11,11 @@ export const strings = {
     tetMung1: "Mùng 1 Tết",
     tetMung2: "Mùng 2 Tết",
     tetMung3: "Mùng 3 Tết",
+    ramMung1: "Mùng 1 tháng {m}",
+    ramRam: "Rằm tháng {m}",
+    ramVuLan: "Vu Lan (rằm tháng 7)",
+    ramTrungThu: "Trung Thu (rằm tháng 8)",
+    ramLeap: "{n} nhuận",
   },
   en: {
     title: "Âm lịch ICS",
@@ -23,6 +28,11 @@ export const strings = {
     tetMung1: "Lunar New Year (Tết), day 1",
     tetMung2: "Lunar New Year (Tết), day 2",
     tetMung3: "Lunar New Year (Tết), day 3",
+    ramMung1: "New moon (1st of lunar month {m})",
+    ramRam: "Full moon (15th of lunar month {m})",
+    ramVuLan: "Vu Lan (15th of the 7th lunar month)",
+    ramTrungThu: "Mid-Autumn Festival (15th of the 8th lunar month)",
+    ramLeap: "{n} (leap)",
   },
 };
 

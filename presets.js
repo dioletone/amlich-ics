@@ -1,5 +1,5 @@
 // Preset event lists in buildIcs shape ({ uid, date: 'YYYY-MM-DD', summary }). Pure: no DOM, no network.
-import { jdFromDate, jdToDate, lunarToSolar } from "./amlich.js";
+import { jdFromDate, jdToDate, lunarToSolar, solarToLunar } from "./amlich.js";
 import { strings } from "./i18n.js";
 
 const pad = (n, w = 2) => String(n).padStart(w, "0");
@@ -23,4 +23,27 @@ export function tetEvents(lunarYear, lang = "vi") {
     ["mung-3", iso(jdToDate(jd1 + 2)), t.tetMung3],
   ];
   return days.map(([key, date, summary]) => ({ uid: `tet-${lunarYear}-${key}`, date, summary }));
+}
+
+/**
+ * Every solar day of `solarYear` whose lunar day is 1 (mùng 1) or 15 (rằm), leap months included.
+ * Optionally retitles rằm tháng 7 (Vu Lan) and rằm tháng 8 (Trung Thu). UIDs depend only on the
+ * lunar date, not on language or flags, so re-importing never duplicates.
+ */
+export function ramEvents(solarYear, { vuLan = false, trungThu = false, lang = "vi" } = {}) {
+  if (!Number.isInteger(solarYear)) throw new RangeError(`invalid solar year: ${solarYear}`);
+  const t = strings[lang] ?? strings.vi;
+  const out = [];
+  const end = jdFromDate(31, 12, solarYear);
+  for (let jd = jdFromDate(1, 1, solarYear); jd <= end; jd++) {
+    const g = jdToDate(jd);
+    const { day, month, year, leap } = solarToLunar(g.day, g.month, g.year);
+    if (day !== 1 && day !== 15) continue;
+    const m = leap ? t.ramLeap.replace("{n}", month) : String(month);
+    let summary = (day === 1 ? t.ramMung1 : t.ramRam).replace("{m}", m);
+    if (day === 15 && !leap && month === 7 && vuLan) summary = t.ramVuLan;
+    if (day === 15 && !leap && month === 8 && trungThu) summary = t.ramTrungThu;
+    out.push({ uid: `ram-${year}-${month}${leap ? "n" : ""}-${day}`, date: iso(g), summary });
+  }
+  return out;
 }
