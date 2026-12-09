@@ -6,3 +6,4 @@ ff3df16e6efd3f5b34e51d082c58f32c2b19f3071061c6d71e2ac6c5ddcb784f  tests/acceptan
 084f75e6606eff99cce855cc386d57a7d5742ef3e92d74a1f1189ddae81ed467  tests/acceptance/issue-16-tet-presets.test.mjs
 cce31c34a215af8ecec05d4b54e5f2112a885d527ec167416e092bcb4f2a160b  tests/acceptance/issue-17-ram-presets.test.mjs
 4dcbd906fda4a58d9b5c7263ed6cd5bc218a789ddd8a7d42c9068692a28879c4  tests/acceptance/issue-18-gio.test.mjs
+882e450a0b20c586d1e05c374f66776895af086a10ad7051a9a57d0e15449870  tests/acceptance/issue-19-alarm.test.mjs
