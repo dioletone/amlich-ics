@@ -1,5 +1,6 @@
 // Encode/decode the event list for the URL fragment (#...). Nothing leaves the browser.
-// Format: "v1." + base64url(UTF-8 JSON of { gio: [{ name, day, month, leap }], presets: [string] }).
+// Format: "v1." + base64url(UTF-8 JSON of { gio: [{ name, day, month, leap, both? }], presets: [string] }).
+// `both` (observe a leap-month giỗ in both months) is only written when true.
 // decodeList never throws: anything malformed, truncated or of an unknown version yields an empty list,
 // and individual entries with out-of-range values are dropped.
 
@@ -21,6 +22,8 @@ function fromBase64Url(body) {
   return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 }
 
+// Optional flag: present only as `both: true`, so entries without it keep their old shape.
+const bothFlag = (v) => (v === true ? { both: true } : {});
 const inRange = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
 
 function validGio(g) {
@@ -34,18 +37,18 @@ function validGio(g) {
   );
 }
 
-/** @param {{gio: Array<{name:string, day:number, month:number, leap:boolean}>, presets: string[]}} list */
+/** @param {{gio: Array<{name:string, day:number, month:number, leap:boolean, both?:boolean}>, presets: string[]}} list */
 export function encodeList(list) {
   const gio = Array.isArray(list?.gio) ? list.gio : [];
   const presets = Array.isArray(list?.presets) ? list.presets : [];
   const payload = {
-    gio: gio.map((g) => ({ name: g?.name, day: g?.day, month: g?.month, leap: g?.leap })),
+    gio: gio.map((g) => ({ name: g?.name, day: g?.day, month: g?.month, leap: g?.leap, ...bothFlag(g?.both) })),
     presets,
   };
   return PREFIX + toBase64Url(JSON.stringify(payload));
 }
 
-/** @param {string} s @returns {{gio: Array<{name:string, day:number, month:number, leap:boolean}>, presets: string[]}} */
+/** @param {string} s @returns {{gio: Array<{name:string, day:number, month:number, leap:boolean, both?:boolean}>, presets: string[]}} */
 export function decodeList(s) {
   if (typeof s !== "string" || !s.startsWith(PREFIX)) return empty();
   let data;
@@ -58,7 +61,9 @@ export function decodeList(s) {
     return empty();
   }
   return {
-    gio: data.gio.filter(validGio).map(({ name, day, month, leap }) => ({ name, day, month, leap })),
+    gio: data.gio
+      .filter(validGio)
+      .map(({ name, day, month, leap, both }) => ({ name, day, month, leap, ...bothFlag(both) })),
     presets: data.presets.filter((p) => typeof p === "string"),
   };
 }
