@@ -50,9 +50,14 @@ function renderGio() {
       mark.setAttribute("data-i18n", "leapMonth");
       li.append(" ", mark);
     }
+    if (g.leap && g.both) {
+      const mark = document.createElement("span");
+      mark.setAttribute("data-i18n", "gioBothMark");
+      li.append(" ", mark);
+    }
     const label = document.createElement("span");
     label.setAttribute("data-i18n", "gioNext");
-    const next = gioEvents(g, { from, years: 1 })[0].date.split("-").reverse().join("/");
+    const next = gioEvents(g, { from, years: 1, leapPolicy: g.both ? "both" : "regular" })[0].date.split("-").reverse().join("/");
     li.append(" · ", label, " ", next);
     const remove = document.createElement("button");
     remove.setAttribute("type", "button");
@@ -107,7 +112,9 @@ document.getElementById("gio-form")?.addEventListener("submit", (ev) => {
   const day = Number(data.get("day"));
   const month = Number(data.get("month"));
   if (!name || !Number.isInteger(day) || day < 1 || day > 30 || !Number.isInteger(month) || month < 1 || month > 12) return;
-  list = { ...list, gio: [...list.gio, { name, day, month, leap: data.has("leap") }] };
+  const leap = data.has("leap");
+  const both = leap && data.has("both");
+  list = { ...list, gio: [...list.gio, { name, day, month, leap, ...(both && { both }) }] };
   location.hash = encodeList(list);
   renderGio();
 });
