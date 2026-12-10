@@ -25,6 +25,11 @@ export const strings = {
     gioAdd: "Thêm ngày giỗ",
     gioRemove: "Xóa",
     gioNext: "Lần tới:",
+    reminder: "Nhắc trước mỗi sự kiện",
+    reminderNone: "Không nhắc",
+    reminder1: "Trước 1 ngày",
+    reminder3: "Trước 3 ngày",
+    reminder7: "Trước 7 ngày",
     downloadIcs: "Tải file .ics",
   },
   en: {
@@ -52,6 +57,11 @@ export const strings = {
     gioAdd: "Add giỗ",
     gioRemove: "Remove",
     gioNext: "Next:",
+    reminder: "Reminder before each event",
+    reminderNone: "None",
+    reminder1: "1 day before",
+    reminder3: "3 days before",
+    reminder7: "7 days before",
     downloadIcs: "Download .ics file",
   },
 };

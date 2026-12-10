@@ -21,6 +21,15 @@
       <button type="submit" data-i18n="gioAdd" style="min-width:24px;min-height:24px">Add giỗ</button>
     </form>
     <ul id="gio-list"></ul>
+    <p>
+      <label for="reminder" data-i18n="reminder">Reminder before each event</label>
+      <select id="reminder" autocomplete="off" style="min-width:24px;min-height:24px">
+        <option value="0" selected data-i18n="reminderNone">None</option>
+        <option value="1" data-i18n="reminder1">1 day before</option>
+        <option value="3" data-i18n="reminder3">3 days before</option>
+        <option value="7" data-i18n="reminder7">7 days before</option>
+      </select>
+    </p>
     <button type="button" id="download-ics" data-i18n="downloadIcs" disabled style="min-width:24px;min-height:24px">Download .ics file</button>
   </main>
 </body>
