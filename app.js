@@ -32,19 +32,38 @@ function renderGio() {
   const ul = document.getElementById("gio-list");
   if (!ul) return;
   ul.replaceChildren();
-  for (const g of list.gio) {
+  for (const [i, g] of list.gio.entries()) {
     const li = document.createElement("li");
-    li.textContent = `${g.name} — ${g.day}/${g.month}`;
+    const entry = document.createElement("span");
+    entry.setAttribute("id", `gio-item-${i}`);
+    entry.textContent = `${g.name} — ${g.day}/${g.month}`;
+    li.append(entry);
     if (g.leap) {
       const mark = document.createElement("span");
       mark.setAttribute("data-i18n", "leapMonth");
       li.append(" ", mark);
     }
+    const remove = document.createElement("button");
+    remove.setAttribute("type", "button");
+    remove.setAttribute("data-i18n", "gioRemove");
+    remove.setAttribute("aria-describedby", `gio-item-${i}`);
+    remove.setAttribute("style", "min-width:24px;min-height:24px");
+    remove.addEventListener("click", () => removeGio(i));
+    li.append(" ", remove);
     ul.append(li);
   }
   const btn = document.getElementById("download-ics");
   if (btn) btn.disabled = list.gio.length === 0 && list.presets.length === 0;
   applyLang(document, lang);
+}
+
+function removeGio(index) {
+  list = { ...list, gio: list.gio.filter((_, i) => i !== index) };
+  location.hash = encodeList(list);
+  renderGio();
+  // The clicked button is gone: keep keyboard users in place instead of dropping focus to <body>.
+  const buttons = document.getElementById("gio-list").querySelectorAll("button");
+  (buttons[Math.min(index, buttons.length - 1)] ?? document.getElementById("gio-name"))?.focus();
 }
 
 function downloadIcs() {
