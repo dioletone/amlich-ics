@@ -12,3 +12,4 @@ c6a2ac1cd3bea3a802b5d2161ba1d536fde3c6aa10d314dc2eb77e4d3ffa105e  tests/acceptan
 8bd83cce2ae9cb7212703a5915afc71de158fac822df3f578844e15595b77d4d  tests/acceptance/issue-27-leap-both.test.mjs
 a482ad2d82099ae380368c55ecbf54ec7f63f810e7d61567b560d6a985c7fffa  tests/acceptance/issue-28-short-month.test.mjs
 f319512b11671fa86317098ceffac254bbd0ec7de7c51e410e1a54070432c244  tests/acceptance/issue-29-gio-remove.test.mjs
+13b6b61a6d5d14cde12ba836793c6471cd0a2ab8dc2483861a0b59e5a24ca537  tests/acceptance/issue-30-next-date.test.mjs
