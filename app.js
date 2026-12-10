@@ -3,12 +3,18 @@ import { solarToLunar } from "./amlich.js";
 import { decodeList, encodeList } from "./share.js";
 import { buildIcs } from "./ics.js";
 import { listEvents } from "./calendar.js";
+import { gioEvents } from "./gio.js";
 
 function readStored() {
   try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
 }
 function store(lang) {
   try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* storage unavailable: choice lasts this visit only */ }
+}
+
+/** Today's date (YYYY-MM-DD) as seen in Vietnam (UTC+7). */
+function todayVn() {
+  return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
 /** Fill #today-lunar-date with today's lunar date as seen in Vietnam (UTC+7). */
@@ -32,6 +38,7 @@ function renderGio() {
   const ul = document.getElementById("gio-list");
   if (!ul) return;
   ul.replaceChildren();
+  const from = todayVn();
   for (const [i, g] of list.gio.entries()) {
     const li = document.createElement("li");
     const entry = document.createElement("span");
@@ -43,6 +50,10 @@ function renderGio() {
       mark.setAttribute("data-i18n", "leapMonth");
       li.append(" ", mark);
     }
+    const label = document.createElement("span");
+    label.setAttribute("data-i18n", "gioNext");
+    const next = gioEvents(g, { from, years: 1 })[0].date.split("-").reverse().join("/");
+    li.append(" · ", label, " ", next);
     const remove = document.createElement("button");
     remove.setAttribute("type", "button");
     remove.setAttribute("data-i18n", "gioRemove");
@@ -68,8 +79,7 @@ function removeGio(index) {
 
 function downloadIcs() {
   if (list.gio.length === 0 && list.presets.length === 0) return;
-  const from = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
-  const ics = buildIcs(listEvents(list, { from, lang }));
+  const ics = buildIcs(listEvents(list, { from: todayVn(), lang }));
   const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
   const a = document.createElement("a");
   a.setAttribute("href", url);

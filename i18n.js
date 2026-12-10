@@ -22,6 +22,7 @@ export const strings = {
     gioLeap: "Tháng nhuận",
     gioAdd: "Thêm ngày giỗ",
     gioRemove: "Xóa",
+    gioNext: "Lần tới:",
     downloadIcs: "Tải file .ics",
   },
   en: {
@@ -46,6 +47,7 @@ export const strings = {
     gioLeap: "Leap month",
     gioAdd: "Add giỗ",
     gioRemove: "Remove",
+    gioNext: "Next:",
     downloadIcs: "Download .ics file",
   },
 };
