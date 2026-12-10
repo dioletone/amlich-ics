@@ -15,3 +15,4 @@ f319512b11671fa86317098ceffac254bbd0ec7de7c51e410e1a54070432c244  tests/acceptan
 13b6b61a6d5d14cde12ba836793c6471cd0a2ab8dc2483861a0b59e5a24ca537  tests/acceptance/issue-30-next-date.test.mjs
 6b80c4bd086f3f18ecc1f31ee2e4ae34957695e547040082ead807328148d9fd  tests/acceptance/issue-38-both-flag.test.mjs
 daa9078eabb920d68e9330fa0459efd00ad8ec60f5ad3c9c6c06fd27246ebe8c  tests/acceptance/issue-39-both-checkbox.test.mjs
+5f388a302b8693c9487734e604685b72929ec878ce0890c5b17e870c9801d665  tests/acceptance/issue-40-reminder.test.mjs

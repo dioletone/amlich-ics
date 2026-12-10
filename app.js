@@ -84,7 +84,9 @@ function removeGio(index) {
 
 function downloadIcs() {
   if (list.gio.length === 0 && list.presets.length === 0) return;
-  const ics = buildIcs(listEvents(list, { from: todayVn(), lang }));
+  const daysBefore = Number(document.getElementById("reminder")?.value);
+  const alarm = daysBefore ? { daysBefore } : null;
+  const ics = buildIcs(listEvents(list, { from: todayVn(), lang }), { alarm });
   const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
   const a = document.createElement("a");
   a.setAttribute("href", url);
