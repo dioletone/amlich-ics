@@ -28,9 +28,34 @@ jobs:
         run: find . \( -name '*.js' -o -name '*.mjs' \) -not -path './node_modules/*' -not -path './tests/smoke/*' -print0 | xargs -0 -n1 node --check
       - name: Unit + acceptance tests
         run: node --test "tests/**/*.test.mjs"
+      - name: Module boundaries (.loop/arch-rules.json, generated from the P4 architecture)
+        run: node .loop/ci/arch_check.cjs
       - name: features.json is valid
         run: node -e 'const f=JSON.parse(require("fs").readFileSync("features.json","utf8")).features; if(!Array.isArray(f)||!f.every(x=>x.id&&x.title&&typeof x.passes==="boolean")) process.exit(1)'
       - name: Scan for secrets
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  # Report-only (not a required check): Stryker on the pure core modules marked "mutation": true in .loop/arch-rules.json.
+  # The harness (mutation_report.py) reads the MUTATION_REPORT_JSON= log line and files a type:test issue below the threshold.
+  mutation:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Stryker config from arch-rules.json
+        id: cfg
+        run: |
+          rc=0
+          node .loop/ci/arch_check.cjs --stryker-config > "$RUNNER_TEMP/stryker.conf.json" || rc=$?
+          if [ "$rc" = 0 ]; then echo "run=yes" >> "$GITHUB_OUTPUT"; elif [ "$rc" != 3 ]; then exit "$rc"; fi
+      - name: Mutation testing
+        if: steps.cfg.outputs.run == 'yes'
+        run: npx --yes @stryker-mutator/core@9.1.1 run "$RUNNER_TEMP/stryker.conf.json"
+      - name: Report line for the harness
+        if: steps.cfg.outputs.run == 'yes'
+        run: node .loop/ci/arch_check.cjs --compact-report reports/mutation/mutation.json
