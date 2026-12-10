@@ -31,4 +31,5 @@ test-lock (locked tests unchanged), diff-size (≤300 changed lines, ≤8 files 
 - Keep the change inside the issue. Do not touch `.loop/`, `.github/`, `CODEOWNERS`, or `LICENSE`.
 - No new runtime dependency without the issue asking for it; no network calls in tests.
 - Commit on the current branch with a clear message. Do not push, do not switch branches.
-- Mark a feature `"passes": true` in `features.json` only when its acceptance tests pass, in the same commit.
+- Never change `"passes"` in `features.json`. The loop marks a feature done after all its issues are merged and
+  verified on main; a builder PR that flips it is held for human review.
