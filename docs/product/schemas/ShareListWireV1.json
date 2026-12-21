@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ShareListWireV1",
+  "title": "ShareListWireV1",
+  "description": "Toàn bộ chuỗi trên dây ở phần # của URL (F-08, R-21, R-22, R-23): tiền tố 'v1.' + base64url không đệm '=' của JSON UTF-8 payload. Schema mô tả chuỗi đó sau khi tách tiền tố và giải mã: version là số trong tiền tố, payload là JSON đã giải mã. Không giới hạn độ dài tên, số mục hay độ dài link (Q-7, phương án A).",
+  "type": "object",
+  "required": ["version", "prefix", "payload"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"type": "integer", "const": 1, "description": "Số phiên bản lấy từ tiền tố 'v1.'; không phải một khóa trong JSON payload."},
+    "prefix": {"const": "v1.", "description": "Tiền tố của chuỗi trên dây, không có dấu #."},
+    "wire": {"type": "string", "pattern": "^v1\\.[A-Za-z0-9_-]*$", "description": "Chuỗi nguyên văn sau dấu #, tùy chọn khi kiểm."},
+    "payload": {"$ref": "#/$defs/ShareListV1"}
+  },
+  "$defs": {
+    "ShareListV1": {
+      "title": "ShareListV1",
+      "$comment": "JSON đã giải mã. Phiên bản nằm ở tiền tố 'v1.' (khóa version của ShareListWireV1); khóa version trong payload là tùy chọn, bản ghi v1 không ghi ra.",
+      "type": "object",
+      "required": ["gio", "presets"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {"type": "integer", "const": 1},
+        "gio": {
+          "type": "array",
+          "description": "Theo thứ tự thêm. Không giới hạn số mục (Q-7).",
+          "items": {"$ref": "#/$defs/ShareListV1/$defs/GioEntry"}
+        },
+        "presets": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 4,
+          "items": {"enum": ["tet", "ram", "vulan", "trungthu"]},
+          "allOf": [
+            {
+              "if": {"contains": {"enum": ["vulan", "trungthu"]}},
+              "then": {"contains": {"const": "ram"}}
+            }
+          ]
+        }
+      },
+      "$defs": {
+        "GioEntry": {
+          "type": "object",
+          "required": ["name", "day", "month", "leap"],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+              "description": "Tên người đã khuất, đã cắt khoảng trắng hai đầu. Không có maxLength (Q-7)."
+            },
+            "day": {"type": "integer", "minimum": 1, "maximum": 30, "description": "Ngày âm lịch."},
+            "month": {"type": "integer", "minimum": 1, "maximum": 12, "description": "Tháng âm lịch."},
+            "leap": {"type": "boolean", "description": "Giỗ ghi ở tháng nhuận."},
+            "both": {"const": true, "description": "Cúng cả tháng thường và tháng nhuận; chỉ ghi khi true."},
+            "next": {"const": true, "description": "Ngày 30 gặp tháng thiếu thì cúng ngày hôm sau; chỉ ghi khi true."}
+          },
+          "allOf": [
+            {"if": {"required": ["both"]}, "then": {"properties": {"leap": {"const": true}}}},
+            {"if": {"required": ["next"]}, "then": {"properties": {"day": {"const": 30}}}}
+          ]
+        }
+      }
+    }
+  }
+}

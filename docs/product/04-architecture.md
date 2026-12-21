@@ -71,35 +71,33 @@ Ranh giới dữ liệu đi qua (mỗi ranh giới có một schema ở Data mod
 
 Mọi schema theo JSON Schema draft 2020-12. Mỗi schema có khóa `version`, và câu "Tương thích" ngay dưới nó nói bản đọc làm gì với phiên bản cũ hơn hoặc mới hơn. Đây là các phiên bản đầu tiên được duyệt, nên chưa có "Breaking change".
 
-**ShareListV1: phần `#` của URL (F-08, R-21, R-22, R-23).** Trên dây: `v1.` + base64url không đệm `=` của JSON UTF-8 dưới đây. Ngoại lệ có chủ đích với quy tắc "`version` bắt buộc": với ranh giới này, trường phiên bản chính là tiền tố `v1.` của chuỗi trên dây, không phải một khóa trong JSON. Lý do: link `v1.` đã được gửi đi trong tin nhắn của người dùng không chứa khóa `version` và không thu hồi được, và ví dụ của 02-prd.md (R-21) cũng không có khóa này; nếu đặt `version` vào `required` thì mọi link cũ và ví dụ PRD đều không hợp lệ. Vì vậy `decodeList` đọc tiền tố trước (chỉ `v1.` được chấp nhận, tức version = 1), rồi mới kiểm phần JSON theo schema dưới đây. Khóa `version` trong JSON là tùy chọn và nếu có thì phải bằng 1; bản ghi v1 không ghi nó. Giới hạn độ dài tên, số mục và độ dài link: không có (chủ sản phẩm chọn phương án A, Q-7).
+**ShareListV1: phần `#` của URL (F-08, R-21, R-22, R-23).** Trên dây: `v1.` + base64url không đệm `=` của JSON UTF-8 dưới đây. Phiên bản nằm ở tiền tố `v1.` của chuỗi trên dây, không phải một khóa trong JSON, vì link `v1.` đã gửi đi trong tin nhắn không chứa khóa `version` và không thu hồi được. Để máy kiểm được phiên bản mà không cần ngoại lệ doclint, schema của toàn bộ chuỗi trên dây (tiền tố + payload) nằm ở `docs/product/schemas/ShareListWireV1.json` (`$id` `ShareListWireV1`): khóa `version` bắt buộc (số nguyên, `const` 1, lấy từ tiền tố), `prefix` là `"v1."`, `payload` là JSON đã giải mã theo `$defs/ShareListV1` của file đó. Định nghĩa con này không có `$id` riêng; nó được tham chiếu bằng đường dẫn `#/$defs/ShareListV1`. Khối ```json "Schema của payload" bên dưới là bản sao nguyên văn của định nghĩa đó, có thêm `$id` `ShareListV1` để doclint kiểm ví dụ của 02-prd.md (R-21). `decodeList` đọc tiền tố trước (chỉ `v1.` được chấp nhận, tức version = 1), rồi mới kiểm payload. Khóa `version` trong payload là tùy chọn và nếu có thì phải bằng 1; bản ghi v1 không ghi nó. Payload: `gio` là mảng mục theo thứ tự thêm, mỗi mục bắt buộc `name` (chuỗi đã cắt khoảng trắng hai đầu: `minLength` 1 và `pattern` `^\S(?:[\s\S]*\S)?$`, nên " Ông Nội" không hợp lệ), `day` (số nguyên 1-30, ngày âm), `month` (số nguyên 1-12, tháng âm), `leap` (boolean); `both`/`next` chỉ có mặt với giá trị `true` và đúng điều kiện; `presets` là mảng không trùng, tối đa 4 mã trong `tet`, `ram`, `vulan`, `trungthu`; `additionalProperties: false` ở mọi cấp. Giới hạn độ dài tên, số mục và độ dài link: không có (chủ sản phẩm chọn phương án A, Q-7).
+
+Schema trong file đó là hợp đồng của bản ghi (`encodeList`). Bản đọc (`decodeList`) khoan dung hơn, theo R-22: không bao giờ ném lỗi; khóa lạ ở mọi cấp bị bỏ qua; mục `gio` sai kiểu hay ngoài phạm vi bị bỏ, các mục còn lại giữ thứ tự; `leap` khác `true` coi là `false`; `both`/`next` sai điều kiện coi là tắt; mã bộ lạ bị bỏ, mã trùng tính một lần, `vulan`/`trungthu` không kèm `ram` bị bỏ.
+
+Tương thích: thiếu `both` hoặc `next` (link tạo trước khi có hai cờ này) thì hai cờ tắt (R-23). Tiền tố khác `v1.` (ví dụ `v2.`), base64url hỏng hoặc JSON bị cắt cho danh sách rỗng, không báo lỗi kỹ thuật (R-22). Một định dạng v2 sau này phải dùng tiền tố `v2.`, và bản đọc v2 phải tiếp tục đọc được `v1.` vì link cũ đã nằm trong tin nhắn của người dùng, không thu hồi được.
+
+Ví dụ của 02-prd.md (R-21) hợp lệ với `ShareListV1` (payload): `gio` có hai mục đủ `name`, `day`, `month`, `leap`; mục "Bác Hai" có `both: true` đi cùng `leap: true` nên thỏa điều kiện `if/then`; `presets` là `["tet"]`, nằm trong `enum`, không trùng, không có `vulan`/`trungthu`.
+
+Schema của payload (bản đọc khoan dung hơn, xem trên). Nguồn sự thật duy nhất là `docs/product/schemas/ShareListWireV1.json`, `$defs/ShareListV1`. Khối dưới đây phải giống hệt định nghĩa đó. Nếu hai bản khác nhau thì file thắng, và khối này phải được sửa trong cùng PR:
 
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "ShareListV1",
   "title": "ShareListV1",
-  "$comment": "Phiên bản nằm ở tiền tố 'v1.' của phần #; khóa version không được bản ghi v1 ghi ra.",
   "type": "object",
   "required": ["gio", "presets"],
   "additionalProperties": false,
   "properties": {
     "version": {"type": "integer", "const": 1},
-    "gio": {
-      "type": "array",
-      "description": "Theo thứ tự thêm. Không giới hạn số mục (Q-7).",
-      "items": {"$ref": "#/$defs/GioEntry"}
-    },
+    "gio": {"type": "array", "items": {"$ref": "#/$defs/GioEntry"}},
     "presets": {
       "type": "array",
       "uniqueItems": true,
       "maxItems": 4,
       "items": {"enum": ["tet", "ram", "vulan", "trungthu"]},
-      "allOf": [
-        {
-          "if": {"contains": {"enum": ["vulan", "trungthu"]}},
-          "then": {"contains": {"const": "ram"}}
-        }
-      ]
+      "allOf": [{"if": {"contains": {"enum": ["vulan", "trungthu"]}}, "then": {"contains": {"const": "ram"}}}]
     }
   },
   "$defs": {
@@ -108,17 +106,12 @@ Mọi schema theo JSON Schema draft 2020-12. Mỗi schema có khóa `version`, v
       "required": ["name", "day", "month", "leap"],
       "additionalProperties": false,
       "properties": {
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
-          "description": "Tên người đã khuất, đã cắt khoảng trắng hai đầu. Không có maxLength (Q-7)."
-        },
-        "day": {"type": "integer", "minimum": 1, "maximum": 30, "description": "Ngày âm lịch."},
-        "month": {"type": "integer", "minimum": 1, "maximum": 12, "description": "Tháng âm lịch."},
-        "leap": {"type": "boolean", "description": "Giỗ ghi ở tháng nhuận."},
-        "both": {"const": true, "description": "Cúng cả tháng thường và tháng nhuận; chỉ ghi khi true."},
-        "next": {"const": true, "description": "Ngày 30 gặp tháng thiếu thì cúng ngày hôm sau; chỉ ghi khi true."}
+        "name": {"type": "string", "minLength": 1, "pattern": "^\\S(?:[\\s\\S]*\\S)?$"},
+        "day": {"type": "integer", "minimum": 1, "maximum": 30},
+        "month": {"type": "integer", "minimum": 1, "maximum": 12},
+        "leap": {"type": "boolean"},
+        "both": {"const": true},
+        "next": {"const": true}
       },
       "allOf": [
         {"if": {"required": ["both"]}, "then": {"properties": {"leap": {"const": true}}}},
@@ -129,15 +122,11 @@ Mọi schema theo JSON Schema draft 2020-12. Mỗi schema có khóa `version`, v
 }
 ```
 
-Schema trên là hợp đồng của bản ghi (`encodeList`). Bản đọc (`decodeList`) khoan dung hơn, theo R-22: không bao giờ ném lỗi; khóa lạ ở mọi cấp bị bỏ qua; mục `gio` sai kiểu hay ngoài phạm vi bị bỏ, các mục còn lại giữ thứ tự; `leap` khác `true` coi là `false`; `both`/`next` sai điều kiện coi là tắt; mã bộ lạ bị bỏ, mã trùng tính một lần, `vulan`/`trungthu` không kèm `ram` bị bỏ.
+Ví dụ hợp lệ của ShareListV1: `{"gio": [{"name": "Ông Nội", "day": 15, "month": 7, "leap": false}, {"name": "Bác Hai", "day": 10, "month": 3, "leap": true, "both": true}], "presets": ["tet"]}`
 
-Tương thích: thiếu `both` hoặc `next` (link tạo trước khi có hai cờ này) thì hai cờ tắt (R-23). Tiền tố khác `v1.` (ví dụ `v2.`), base64url hỏng hoặc JSON bị cắt cho danh sách rỗng, không báo lỗi kỹ thuật (R-22). Một định dạng v2 sau này phải dùng tiền tố `v2.`, và bản đọc v2 phải tiếp tục đọc được `v1.` vì link cũ đã nằm trong tin nhắn của người dùng, không thu hồi được.
+Cùng payload đó, xét như toàn bộ chuỗi trên dây sau khi tách tiền tố:
 
-Ví dụ của 02-prd.md (R-21) hợp lệ với schema này: `gio` có hai mục đủ `name`, `day`, `month`, `leap`; mục "Bác Hai" có `both: true` đi cùng `leap: true` nên thỏa điều kiện `if/then`; `presets` là `["tet"]`, nằm trong `enum`, không trùng, không có `vulan`/`trungthu`.
-
-```text
-{"gio": [{"name": "Ông Nội", "day": 15, "month": 7, "leap": false}, {"name": "Bác Hai", "day": 10, "month": 3, "leap": true, "both": true}], "presets": ["tet"]}
-```
+Ví dụ hợp lệ của ShareListWireV1 (schema ở `docs/product/schemas/ShareListWireV1.json`): `{"version": 1, "prefix": "v1.", "payload": {"gio": [{"name": "Ông Nội", "day": 15, "month": 7, "leap": false}, {"name": "Bác Hai", "day": 10, "month": 3, "leap": true, "both": true}], "presets": ["tet"]}}`
 
 **LangPreference: `localStorage` (F-07, R-17).** Giá trị lưu thật là chuỗi trần `"vi"` hoặc `"en"` dưới khóa `"amlich-ics.lang"`; schema mô tả bản ghi logic đó. Thời gian giữ: đến khi người dùng xóa dữ liệu trang; phiên duyệt riêng tư xóa khi đóng tab riêng tư cuối cùng.
 
@@ -157,7 +146,7 @@ Ví dụ của 02-prd.md (R-21) hợp lệ với schema này: `gio` có hai mụ
 }
 ```
 
-Ví dụ hợp lệ: `{"version": 1, "key": "amlich-ics.lang", "value": "vi"}`. Tương thích: phiên bản gắn với tên khóa; giá trị khác `"vi"`/`"en"` bị bỏ qua và dùng ngôn ngữ trình duyệt (`pickLang`); `localStorage` ném `SecurityError` thì bỏ qua, lựa chọn chỉ giữ trong lần mở này. Nếu sau này đổi dạng, dùng khóa mới (ví dụ `amlich-ics.lang.v2`) và đọc khóa cũ làm giá trị dự phòng.
+Ví dụ hợp lệ: `{"version": 1, "key": "amlich-ics.lang", "value": "vi"}`. `version` chỉ là nhãn logic của schema và không được ghi vào `localStorage`. Giá trị lưu thật vẫn là chuỗi trần `"vi"` hoặc `"en"`. Dấu hiệu cụ thể mà bản đọc (`pickLang`) kiểm là tên khóa: khóa `amlich-ics.lang` nghĩa là phiên bản 1. Tương thích: phiên bản gắn với tên khóa; giá trị khác `"vi"`/`"en"` bị bỏ qua và dùng ngôn ngữ trình duyệt (`pickLang`); `localStorage` ném `SecurityError` thì bỏ qua, lựa chọn chỉ giữ trong lần mở này. Nếu sau này đổi dạng, dùng khóa mới (ví dụ `amlich-ics.lang.v2`) và đọc khóa cũ làm giá trị dự phòng.
 
 **IcsExport và CalendarEvent: file tải xuống `amlich.ics` (F-02, F-03, F-05, F-06, F-09, R-7, R-9, R-19, R-24).** File là văn bản RFC 5545, không phải JSON; schema mô tả bản ghi logic mà `buildIcs` biến thành văn bản. `CalendarEvent` cũng là hợp đồng giữa MOD-2, MOD-3, MOD-4 và MOD-5. `uid` trong `CalendarEvent` không có hậu tố; MOD-5 thêm `@amlich-ics` khi ghi.
 
@@ -210,11 +199,9 @@ Ví dụ hợp lệ: `{"version": 1, "key": "amlich-ics.lang", "value": "vi"}`. 
 
 Ví dụ hợp lệ (ngày lấy từ 03-ux.md, Ông Nội 15/7, lần tới 16/08/2027):
 
-```text
-{"version": 1, "fileName": "amlich.ics", "mediaType": "text/calendar;charset=utf-8", "prodid": "-//amlich-ics//Am lich ICS//VI", "alarmDaysBefore": 1, "events": [{"uid": "gio-15-7-2027-d4.6e.67.20.4e.1ed9.69", "date": "2027-08-16", "summary": "Giỗ Ông Nội"}]}
-```
+`{"version": 1, "fileName": "amlich.ics", "mediaType": "text/calendar;charset=utf-8", "prodid": "-//amlich-ics//Am lich ICS//VI", "alarmDaysBefore": 1, "events": [{"uid": "gio-15-7-2027-d4.6e.67.20.4e.1ed9.69", "date": "2027-08-16", "summary": "Giỗ Ông Nội"}]}`
 
-Tương thích: lịch Google/Apple/Outlook nhận ra sự kiện đã nhập qua `UID`, nên dạng UID của R-9 bị đóng băng. Đổi dạng UID làm người dùng bị trùng sự kiện khi nhập lại, vì vậy là thay đổi phá vỡ và cần một ADR mới cùng dòng `Breaking change: ...`. Thêm thuộc tính RFC 5545 mới (ví dụ `DESCRIPTION`) là tương thích, vì ứng dụng lịch bỏ qua thuộc tính không biết. File không có số phiên bản riêng ngoài `PRODID` và `VERSION:2.0` của RFC.
+Tương thích: lịch Google/Apple/Outlook nhận ra sự kiện đã nhập qua `UID`, nên dạng UID của R-9 bị đóng băng. Đổi dạng UID làm người dùng bị trùng sự kiện khi nhập lại, vì vậy là thay đổi phá vỡ và cần một ADR mới cùng dòng `Breaking change: ...`. Thêm thuộc tính RFC 5545 mới (ví dụ `DESCRIPTION`) là tương thích, vì ứng dụng lịch bỏ qua thuộc tính không biết. File không có số phiên bản riêng ngoài `PRODID` và `VERSION:2.0` của RFC. `version` trong schema IcsExport chỉ là nhãn logic và không được ghi vào file. Dấu hiệu cụ thể mà bản đọc kiểm (ứng dụng lịch và test) là dòng `VERSION:2.0` cùng dòng `PRODID:-//amlich-ics//Am lich ICS//VI`. IcsExport v1 là file có đúng hai dòng đó trong vỏ `VCALENDAR`. Ứng dụng lịch từ chối file thiếu `VERSION:2.0`.
 
 **GoatCounterHit: yêu cầu mạng duy nhất ra bên thứ ba (KPI 4, R-20).** Chỉ có sau khi PR chèn bộ đếm được merge. Schema giới hạn phần có thể mang dữ liệu người dùng; các tham số khác của đoạn mã đếm (nếu có) phải được liệt kê trong PR chèn bộ đếm sau khi xem tab Network.
 
@@ -344,7 +331,7 @@ Quy ước: mỗi F-id có đúng một module sở hữu. "Depends on" là danh
 - Sở hữu: F-09
 - Phục vụ: S-04 ("Nhắc trước mỗi sự kiện", US-09), S-05 (US-07); gọi bởi MOD-8, MOD-9
 - Public: `buildIcs(events: CalendarEvent[], {now = new Date(), alarm = null | {daysBefore}}) -> string`; `escapeText(s) -> string`; `foldLine(line) -> string`
-- Input / output: trả văn bản IcsExport: CRLF, UTF-8, vỏ `VCALENDAR` đúng ba dòng như Constraints của 02-prd.md, `DTSTART;VALUE=DATE`, `DTEND` ngày hôm sau, `DTSTAMP` UTC từ `now`. `alarm.daysBefore` số nguyên 1-30 thêm một `VALARM` `ACTION:DISPLAY`, `TRIGGER:-PnD` cho mọi sự kiện (R-24, R-25). Escape theo RFC 5545 §3.3.11, gấp dòng ở 75 octet không cắt đôi ký tự UTF-8.
+- Input / output: trả văn bản IcsExport: CRLF, UTF-8, vỏ `VCALENDAR` đúng ba dòng như Constraints của 02-prd.md, `DTSTART;VALUE=DATE`, `DTEND` ngày hôm sau, `DTSTAMP` UTC từ `now`. `alarm.daysBefore` số nguyên 1-30 thêm một `VALARM` `ACTION:DISPLAY`, `TRIGGER:-PnD` cho mọi sự kiện (R-24, R-25). Khối VALARM luôn có `DESCRIPTION` bằng tiêu đề sự kiện. Trường `description` của `CalendarEvent` được ghi thành dòng `DESCRIPTION:` (đã escape) của `VEVENT` chỉ khi có mặt và khác chuỗi rỗng. Hiện không module nào (MOD-2, MOD-3, MOD-4) đặt trường này, nên file MVP không có dòng `DESCRIPTION` nào ngoài khối VALARM. Escape theo RFC 5545 §3.3.11, gấp dòng ở 75 octet không cắt đôi ký tự UTF-8.
 - Lỗi: `RangeError` khi `date` không phải ngày có thật hoặc `daysBefore` ngoài 1-30.
 - Khoảng cách với mã hiện tại: không có trong module; mặc định "Trước 1 ngày" nằm ở MOD-8.
 - Công sức: XS × 1 (đối chiếu F-09 với test issue-19, 40).
@@ -358,6 +345,7 @@ Quy ước: mỗi F-id có đúng một module sở hữu. "Depends on" là danh
 - Phục vụ: S-01 (nút đổi ngôn ngữ, US-07) và nhãn của S-01 đến S-05; gọi bởi MOD-3, MOD-8
 - Public: `strings: {vi, en}` (hai bộ khóa giống nhau); `STORAGE_KEY = "amlich-ics.lang"`; `pickLang(stored, browserLang) -> "vi" | "en"` (R-17); `applyLang(doc, lang) -> void` (đặt chữ cho phần tử có `data-i18n` bằng `textContent`)
 - Input / output: `pickLang` không ném lỗi; giá trị lạ trả theo ngôn ngữ trình duyệt.
+- Lỗi: applyLang không ném lỗi. lang khác "vi"/"en" thì dùng "vi" (giống pickLang và MOD-3). Key data-i18n không có trong strings thì giữ nguyên text đang có của phần tử. doc null/undefined thì không làm gì và return.
 - Khoảng cách với mã hiện tại: thiếu khóa cho thông báo lỗi R-4, R-19, câu rỗng R-6, ô "Các ngày Tết", "Rằm và mùng 1", "ngày hôm sau".
 - Công sức: XS × 1 (thêm khóa vi/en; test `tests/i18n.test.mjs` kiểm hai bộ khóa bằng nhau).
 
@@ -379,7 +367,7 @@ Quy ước: mỗi F-id có đúng một module sở hữu. "Depends on" là danh
 - Files: app.js, index.html
 - Depends on: MOD-1, MOD-2, MOD-4, MOD-5, MOD-6, MOD-7
 - Sở hữu: F-07
-- Phục vụ: S-01, S-02, S-03, S-04, S-05 (US-01 đến US-09); là module duy nhất chạm DOM, `location.hash`, `localStorage` và `Blob`
+- Phục vụ: S-01, S-02, S-03, S-04, S-05 (US-01 đến US-09) và S-06 (ba đường dẫn "Thêm vào" cùng địa chỉ https trong `index.html`, US-12, Nice-to-have, hoãn); là module duy nhất chạm DOM, `location.hash`, `localStorage` và `Blob`
 - Public: không có hàm export. Hợp đồng là DOM: `#today-lunar-date`, `#lang-toggle`, `#gio-form` (ô `name`, `day`, `month`, `leap`, `both`, `next`), `#gio-list`, ô bộ Tết/rằm/Vu Lan/Trung Thu, `#reminder`, `#download-ics`, một vùng `role="alert"` và một vùng `role="status"`. Sự kiện: `submit` của form, `click` nút Xóa, `change` ô bộ, `click` tải file, `hashchange`.
 - Input / output: vào là ô nhập và phần `#`; ra là phần `#` mới (qua MOD-7), nhãn trên trang (chỉ `textContent`) và file `amlich.ics` (qua MOD-4, MOD-5). Hôm nay luôn tính ở UTC+7 (R-2).
 - Lỗi: nhập sai hiện đúng 1 thông báo R-4 và đưa tiêu điểm về ô sai; lỗi khi tạo file (mọi ngoại lệ của MOD-4/MOD-5) hiện thông báo R-19 trong `role="alert"`, không tải file; `localStorage` bị chặn thì im lặng.
@@ -404,10 +392,11 @@ Thứ tự làm đề xuất cho P5: MOD-7 (rủi ro nhất), MOD-4, MOD-6, MOD-
 
 Các con số là đề xuất kèm cách đo; chưa có số liệu nền.
 
-- Security: (1) Không `eval`, `new Function`, `innerHTML` hay `insertAdjacentHTML` với dữ liệu người dùng; tên chỉ hiển thị bằng `textContent` (đo: grep trong CI trả 0 kết quả cho các từ đó trong `*.js`). (2) Thêm thẻ meta với `http-equiv="Content-Security-Policy"` vào phần head của `index.html` (GitHub Pages không cho đặt header), nội dung: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`. `'unsafe-inline'` cho style là cần vì `app.js` đặt thuộc tính `style`. Khi chèn GoatCounter, chỉ thêm đúng miền script và miền đếm của GoatCounter vào `script-src`/`connect-src`/`img-src`. (3) Trong file .ics, `\` `;` `,` và xuống dòng được escape (RFC 5545 §3.3.11), nên tên chứa `\r\nBEGIN:VEVENT` không tạo được sự kiện giả. (4) Không có giới hạn độ dài link hay số mục (Q-7, phương án A); 100 ngày giỗ × tên 100 ký tự vẫn dưới 3% trần 2MB của Chrome. (5) CI: action ghim theo SHA commit, gitleaks quét bí mật trên mỗi PR, quyền workflow mặc định `contents: read`.
+- Security: (1) Không `eval`, `new Function`, `innerHTML` hay `insertAdjacentHTML` với dữ liệu người dùng; tên chỉ hiển thị bằng `textContent` (đo: grep trong CI trả 0 kết quả cho các từ đó trong `*.js`). (2) Thêm thẻ meta với `http-equiv="Content-Security-Policy"` vào phần head của `index.html` (GitHub Pages không cho đặt header), nội dung: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`. `'unsafe-inline'` cho style là cần vì có hai nguồn style nội tuyến. Thứ nhất là thuộc tính `style=` viết sẵn trong `index.html` (nút `#lang-toggle`, nút gửi của `#gio-form`, `#reminder`, `#download-ics`). Thứ hai là thuộc tính `style` mà `app.js` đặt cho nút Xóa. Chỉ bỏ được `'unsafe-inline'` khi chuyển cả hai nguồn sang một file CSS riêng. Khi chèn GoatCounter, chỉ thêm đúng miền script và miền đếm của GoatCounter vào `script-src`/`connect-src`/`img-src`. (3) Trong file .ics, `\` `;` `,` và xuống dòng được escape (RFC 5545 §3.3.11), nên tên chứa `\r\nBEGIN:VEVENT` không tạo được sự kiện giả. (4) Không có giới hạn độ dài link hay số mục (Q-7, phương án A); 100 ngày giỗ × tên 100 ký tự vẫn dưới 3% trần 2MB của Chrome. (5) CI: action ghim theo SHA commit, gitleaks quét bí mật trên mỗi PR, quyền workflow mặc định `contents: read`.
 - Privacy: dữ liệu cá nhân là tên người đã khuất và ngày giỗ. Nơi nằm: phần `#` của URL, lịch sử trình duyệt, file `amlich.ics` của người dùng. Thời gian lưu phía sản phẩm: 0 ngày. Số yêu cầu mạng chứa tên, ngày giỗ hoặc phần `#`: 0 (R-20). Sau khi trang tải xong, thêm, xóa, bật bộ và tải file tạo 0 yêu cầu mạng (đo: tab Network, cột số yêu cầu không tăng). `localStorage`: 1 khóa, 2 giá trị có thể, giữ đến khi người dùng xóa. GoatCounter: 1 yêu cầu mỗi lần tải trang, IP và User-Agent chỉ giữ trong bộ nhớ 8 giờ, không lưu xuống đĩa (00-research.md). Lịch dựng sẵn chứa 0 dữ liệu người dùng.
 - Performance: (1) `listEvents` + `buildIcs` cho 20 ngày giỗ + bộ Tết + bộ rằm với N = 10 dưới 1 giây, trung vị 5 lần đo bằng `performance.now()` trên Chrome máy tính (02-prd.md). (2) Sự kiện `load` dưới 3 giây trên "Fast 4G" của Chrome DevTools, bộ nhớ đệm trống. (3) Tổng `index.html` + `*.js` dưới 100 KB chưa nén, đo bằng `wc -c index.html *.js` (đề xuất, vì trang không có bước build và mỗi file tải riêng). (4) Mở link 100 mục dựng xong danh sách dưới 200 ms (đề xuất, đo bằng `performance.now()` quanh `loadFromHash`).
-- Logging / observability: trang không ghi log và không gửi lỗi đi đâu; `console` không bao giờ in tên hay phần `#`. Trường duy nhất ra ngoài: đường dẫn `/amlich-ics/` gửi GoatCounter (schema GoatCounterHit). Tín hiệu và ngưỡng cảnh báo: CI đỏ trên PR chặn merge (0 test được phép đỏ); `main` đỏ sau merge thì bộ kiểm tra sau merge của vòng lặp tự revert; smoke đỏ sau deploy là cảnh báo trang hỏng, phải sửa trước PR tính năng kế tiếp; lịch dựng sẵn có `DTSTAMP` cũ hơn 400 ngày làm smoke đỏ (R-27); KPI 4 dưới 100 lượt ghé trong 07/01/2027 đến 05/02/2027 (giờ Asia/Ho_Chi_Minh) được ghi vào P8 để xem lại vấn đề. Mutation testing chỉ báo cáo, harness mở issue khi điểm dưới ngưỡng.
+- Reliability: (1) Tỉ lệ lỗi tạo file: 0 lỗi trên mọi ca unit và acceptance trong CI. Mọi danh sách hợp lệ theo R-4 phải tạo được file. Lỗi bất ngờ còn lại hiện thông báo R-19, không tải file nào. (2) Quy tắc thử lại: trang không tự thử lại (0 lần). Người dùng tải lại trang rồi bấm lại; danh sách được giữ nhờ phần `#`. (3) Yêu cầu tới GoatCounter lỗi hoặc bị chặn: 0 lần thử lại, 0 thông báo, mọi chức năng của trang vẫn chạy. (4) GitHub Pages: không cam kết SLA (ADR-1). Smoke chạy 1 lần sau mỗi deploy; smoke đỏ phải được sửa trước PR tính năng kế tiếp.
+- Logging / observability: trang không ghi log và không gửi lỗi đi đâu; `console` không bao giờ in tên hay phần `#`. Trường duy nhất ra ngoài: đường dẫn `/amlich-ics/` gửi GoatCounter (schema GoatCounterHit). Tín hiệu và ngưỡng cảnh báo: CI đỏ trên PR chặn merge (0 test được phép đỏ); `main` đỏ sau merge thì bộ kiểm tra sau merge của vòng lặp tự revert; smoke đỏ sau deploy là cảnh báo trang hỏng, phải sửa trước PR tính năng kế tiếp; lịch dựng sẵn có `DTSTAMP` cũ hơn 400 ngày làm smoke đỏ (R-27); KPI 4 dưới 100 lượt ghé trong 07/01/2027 đến 05/02/2027 (giờ Asia/Ho_Chi_Minh) được ghi vào P8 để xem lại vấn đề. Mutation testing chỉ báo cáo, không chặn merge. Harness mở issue `type:test` khi điểm mutation của các module `Mutation: yes` dưới 70% (`thresholds.low` trong `.loop/ci/arch_check.cjs`). Mục tiêu là từ 90% trở lên (`thresholds.high`).
 - Accessibility và trình duyệt: WCAG 2.2 AA, vùng bấm tối thiểu 24 × 24 CSS px; 2 phiên bản ổn định mới nhất tại 17/12/2026 của Chrome, Edge, Firefox (máy tính) và Safari (macOS, iOS), theo 02-prd.md.
 
 Mô hình đe dọa STRIDE-lite theo ranh giới:
