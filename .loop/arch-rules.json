@@ -1,1 +1,319 @@
-{"modules": [], "forbidden": []}
+{
+  "modules": [
+    {
+      "id": "MOD-1",
+      "name": "amlich",
+      "paths": [
+        "amlich.js"
+      ],
+      "mutation": true,
+      "threshold": 70
+    },
+    {
+      "id": "MOD-2",
+      "name": "gio",
+      "paths": [
+        "gio.js"
+      ],
+      "mutation": true,
+      "threshold": 70
+    },
+    {
+      "id": "MOD-3",
+      "name": "presets",
+      "paths": [
+        "presets.js"
+      ],
+      "mutation": true,
+      "threshold": 70
+    },
+    {
+      "id": "MOD-4",
+      "name": "calendar",
+      "paths": [
+        "calendar.js"
+      ],
+      "mutation": true,
+      "threshold": 70
+    },
+    {
+      "id": "MOD-5",
+      "name": "ics",
+      "paths": [
+        "ics.js"
+      ],
+      "mutation": true,
+      "threshold": 70
+    },
+    {
+      "id": "MOD-6",
+      "name": "i18n",
+      "paths": [
+        "i18n.js"
+      ]
+    },
+    {
+      "id": "MOD-7",
+      "name": "share",
+      "paths": [
+        "share.js"
+      ],
+      "mutation": true,
+      "threshold": 70
+    },
+    {
+      "id": "MOD-8",
+      "name": "app",
+      "paths": [
+        "app.js",
+        "index.html"
+      ]
+    },
+    {
+      "id": "MOD-9",
+      "name": "feeds",
+      "paths": [
+        "scripts/build-feeds.mjs",
+        "feeds/**"
+      ]
+    }
+  ],
+  "forbidden": [
+    {
+      "from": "MOD-1",
+      "to": "MOD-2"
+    },
+    {
+      "from": "MOD-1",
+      "to": "MOD-3"
+    },
+    {
+      "from": "MOD-1",
+      "to": "MOD-4"
+    },
+    {
+      "from": "MOD-1",
+      "to": "MOD-5"
+    },
+    {
+      "from": "MOD-1",
+      "to": "MOD-6"
+    },
+    {
+      "from": "MOD-1",
+      "to": "MOD-7"
+    },
+    {
+      "from": "MOD-1",
+      "to": "MOD-8"
+    },
+    {
+      "from": "MOD-1",
+      "to": "MOD-9"
+    },
+    {
+      "from": "MOD-2",
+      "to": "MOD-3"
+    },
+    {
+      "from": "MOD-2",
+      "to": "MOD-4"
+    },
+    {
+      "from": "MOD-2",
+      "to": "MOD-5"
+    },
+    {
+      "from": "MOD-2",
+      "to": "MOD-6"
+    },
+    {
+      "from": "MOD-2",
+      "to": "MOD-7"
+    },
+    {
+      "from": "MOD-2",
+      "to": "MOD-8"
+    },
+    {
+      "from": "MOD-2",
+      "to": "MOD-9"
+    },
+    {
+      "from": "MOD-3",
+      "to": "MOD-2"
+    },
+    {
+      "from": "MOD-3",
+      "to": "MOD-4"
+    },
+    {
+      "from": "MOD-3",
+      "to": "MOD-5"
+    },
+    {
+      "from": "MOD-3",
+      "to": "MOD-7"
+    },
+    {
+      "from": "MOD-3",
+      "to": "MOD-8"
+    },
+    {
+      "from": "MOD-3",
+      "to": "MOD-9"
+    },
+    {
+      "from": "MOD-4",
+      "to": "MOD-1"
+    },
+    {
+      "from": "MOD-4",
+      "to": "MOD-5"
+    },
+    {
+      "from": "MOD-4",
+      "to": "MOD-6"
+    },
+    {
+      "from": "MOD-4",
+      "to": "MOD-7"
+    },
+    {
+      "from": "MOD-4",
+      "to": "MOD-8"
+    },
+    {
+      "from": "MOD-4",
+      "to": "MOD-9"
+    },
+    {
+      "from": "MOD-5",
+      "to": "MOD-1"
+    },
+    {
+      "from": "MOD-5",
+      "to": "MOD-2"
+    },
+    {
+      "from": "MOD-5",
+      "to": "MOD-3"
+    },
+    {
+      "from": "MOD-5",
+      "to": "MOD-4"
+    },
+    {
+      "from": "MOD-5",
+      "to": "MOD-6"
+    },
+    {
+      "from": "MOD-5",
+      "to": "MOD-7"
+    },
+    {
+      "from": "MOD-5",
+      "to": "MOD-8"
+    },
+    {
+      "from": "MOD-5",
+      "to": "MOD-9"
+    },
+    {
+      "from": "MOD-6",
+      "to": "MOD-1"
+    },
+    {
+      "from": "MOD-6",
+      "to": "MOD-2"
+    },
+    {
+      "from": "MOD-6",
+      "to": "MOD-3"
+    },
+    {
+      "from": "MOD-6",
+      "to": "MOD-4"
+    },
+    {
+      "from": "MOD-6",
+      "to": "MOD-5"
+    },
+    {
+      "from": "MOD-6",
+      "to": "MOD-7"
+    },
+    {
+      "from": "MOD-6",
+      "to": "MOD-8"
+    },
+    {
+      "from": "MOD-6",
+      "to": "MOD-9"
+    },
+    {
+      "from": "MOD-7",
+      "to": "MOD-1"
+    },
+    {
+      "from": "MOD-7",
+      "to": "MOD-2"
+    },
+    {
+      "from": "MOD-7",
+      "to": "MOD-3"
+    },
+    {
+      "from": "MOD-7",
+      "to": "MOD-4"
+    },
+    {
+      "from": "MOD-7",
+      "to": "MOD-5"
+    },
+    {
+      "from": "MOD-7",
+      "to": "MOD-6"
+    },
+    {
+      "from": "MOD-7",
+      "to": "MOD-8"
+    },
+    {
+      "from": "MOD-7",
+      "to": "MOD-9"
+    },
+    {
+      "from": "MOD-8",
+      "to": "MOD-3"
+    },
+    {
+      "from": "MOD-8",
+      "to": "MOD-9"
+    },
+    {
+      "from": "MOD-9",
+      "to": "MOD-1"
+    },
+    {
+      "from": "MOD-9",
+      "to": "MOD-2"
+    },
+    {
+      "from": "MOD-9",
+      "to": "MOD-3"
+    },
+    {
+      "from": "MOD-9",
+      "to": "MOD-6"
+    },
+    {
+      "from": "MOD-9",
+      "to": "MOD-7"
+    },
+    {
+      "from": "MOD-9",
+      "to": "MOD-8"
+    }
+  ]
+}
