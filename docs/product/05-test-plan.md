@@ -2,10 +2,11 @@
 
 Quy ước chung cho mọi ca dưới đây:
 
-- "Hôm nay" và mọi thời điểm là giờ Asia/Ho_Chi_Minh (UTC+7), trừ khi ghi rõ UTC. Ngày dương viết DD/MM/YYYY, ngày âm viết d/m. Mọi ngày trong ca lấy nguyên văn từ ví dụ của 02-prd.md hoặc suy ra trực tiếp từ chúng (ví dụ rằm tháng 7 năm 2026 là 27/08/2026 theo R-16).
+- "Hôm nay" và mọi thời điểm là giờ Asia/Ho_Chi_Minh (UTC+7), trừ khi ghi rõ UTC. Ngày dương viết DD/MM/YYYY, ngày âm viết d/m. Mọi ngày trong ca lấy nguyên văn từ ví dụ của 02-prd.md hoặc suy ra trực tiếp từ chúng (ví dụ rằm tháng 7 năm 2026 là 27/08/2026 theo R-16 (US-06)).
 - Ca mô-đun gọi hàm trực tiếp bằng `node --test`. Ca trang chạy trong DOM giả của `tests/page.test.mjs` với đồng hồ giả. Ca "trang thật" chạy bằng smoke Playwright (`tests/smoke/site.spec.mjs`) trên `https://dioletone.github.io/amlich-ics/`.
 - `[edge]` đánh dấu ca biên hoặc ca đặc biệt lấy từ bảng Edge cases của 02-prd.md. Ca "Thuộc tính" (property) chạy trên mọi ngày của một khoảng, hoặc trên mẫu ngẫu nhiên có seed cố định ghi trong file test, để kết quả lặp lại được.
-- File `tests/acceptance/issue-9-amlich.test.mjs` bị khóa trong `.loop/locked-tests.txt`. Không ca nào sửa file đó; ca mới nằm trong file test khác.
+- File `tests/acceptance/issue-9-amlich.test.mjs` bị khóa trong `.loop/locked-tests.txt`. Không ca nào sửa file đó; ca mới nằm trong file test khác. Các test khóa issue-8, issue-20, issue-39 cũng giữ nguyên (O-10): quy tắc lọc R-22 nằm trong hàm riêng `sanitizeList` (share.js) chạy sau `decodeList`; ô "ngày hôm sau" đặt ngoài thẻ form `#gio-form`; file đếm GoatCounter được tự host trong repo.
+- Khi một ca trích rule của story khác, phần thân ca ghi rule kèm story sở hữu nó theo 02-prd.md, dạng "R-6 (US-02)"; tiêu đề ca chỉ ghi US của task sở hữu và mã rule. Trong backlog.json, `rules` của một task chỉ gồm rule thuộc story `ac` của nó; rule của story khác (R-18 (US-07), R-29 (US-07) ở T-15) được ghi trong `title` của task.
 - Nền đã có trên main trước T-1 (theo mục "Khoảng cách với mã hiện tại" của 04-architecture.md): form thêm giỗ (nhập sai thì bỏ qua, không báo gì), mục "Tên — d/m" có "Lần tới:" và nút "Xóa", link `#v1.` cho `name`, `day`, `month`, `leap`, `both`, các hàm `listEvents`, `gioEvents`, `tetEvents`, `ramEvents`, `buildIcs`, ô "Nhắc trước mỗi sự kiện" (mặc định "Không nhắc"), nút đổi ngôn ngữ và `pickLang`. Mỗi ca chỉ dựa vào nền này và vào các task trong `depends` (trực tiếp hoặc gián tiếp) của task sở hữu nó trong backlog.json. US của mỗi ca trùng với `ac` của task sở hữu.
 - Ca đã bỏ vẫn giữ ID và mang nhãn "retired". TC-02-15 chuyển thành TC-05-9 (task sở hữu T-10, US-05). TC-07-18 chuyển thành TC-06-7 (task sở hữu T-15, US-06).
 - Phạm vi: TC-06-x, TC-09-x, TC-10-x và các task T-15 đến T-21 (M4, M5) thuộc story Nice-to-have, hoãn sau vòng này (02-prd.md). Các ca này được viết sẵn để làm sau, không chạy trong vòng này.
@@ -148,7 +149,7 @@ Quy ước chung cho mọi ca dưới đây:
 
 - Given link có "Ông Nội" 15/7
 - When tôi mở trang lúc 16/08/2027 16:59 UTC (23:59 ngày 16/08/2027 ở Việt Nam), rồi lúc 16/08/2027 17:30 UTC (17/08/2027 ở Việt Nam)
-- Then lần đầu tôi thấy "Lần tới: 16/08/2027"; lần sau tôi không thấy "Lần tới: 16/08/2027", và ngày hiện ra bằng `lunarToSolar(15, 7, 2028)`
+- Then lần đầu tôi thấy "Lần tới: 16/08/2027"; lần sau tôi không thấy "Lần tới: 16/08/2027", và tôi thấy "Lần tới: 03/09/2028" (rằm tháng 7 âm năm 2028, `lunarToSolar(15, 7, 2028)` của F-01)
 
 ### TC-02-13 (US-02, R-6): Xóa đúng một mục
 
@@ -213,6 +214,12 @@ Quy ước chung cho mọi ca dưới đây:
 | 73 chữ "a" + "ễ" | 76 octet | 2 dòng: 73 chữ "a" (73 octet, không cắt đôi "ễ"), rồi " ễ" |
 | 74 chữ "a" + "ễ" | 77 octet | 2 dòng: 74 chữ "a", rồi " ễ" |
 
+### TC-02-22 (US-02, R-5): Ngày "Next:" ở giao diện tiếng Anh vẫn là DD/MM/YYYY [edge]
+
+- Given trình duyệt dùng "en-AU", chưa lưu lựa chọn ngôn ngữ, hôm nay là 10/12/2026 và link có "Ông Nội" 15/7
+- When tôi mở trang
+- Then tôi thấy "Ông Nội — 15/7" (ngày âm dạng `d/m`) và "Next: 16/08/2027" (ngày dương dạng `DD/MM/YYYY`); không thấy "7/15", "08/16/2027" hay "Lần tới:"
+
 ### TC-03-1 (US-03, R-8): File 10 năm cho một ngày giỗ
 
 - Given hôm nay là 10/12/2026, N = 10 và danh sách chỉ có "Ông Nội" 15/7
@@ -249,7 +256,7 @@ Quy ước chung cho mọi ca dưới đây:
 
 ### TC-03-5 (US-03, R-8): Cuối khoảng là mở, đầu khoảng là đóng [edge]
 
-- Given danh sách chỉ có "Ông Nội" 15/7; lần cúng năm âm 2026 là 27/08/2026 (rằm tháng 7 năm 2026, R-16) và năm âm 2027 là 16/08/2027
+- Given danh sách chỉ có "Ông Nội" 15/7; lần cúng năm âm 2026 là 27/08/2026 (rằm tháng 7 năm 2026, R-16 (US-06)) và năm âm 2027 là 16/08/2027
 - When gọi `listEvents` với `years: 1` và `from` lần lượt là `"2026-08-16"`, `"2026-08-27"`, `"2026-08-28"`
 - Then lần lượt nhận: đúng 1 sự kiện `2026-08-27` (vì `2027-08-16` bằng cuối khoảng nên bị loại); đúng 2 sự kiện `2026-08-27` và `2027-08-16`; đúng 1 sự kiện `2027-08-16`
 
@@ -352,7 +359,7 @@ Quy ước chung cho mọi ca dưới đây:
 
 ### TC-04-10 (US-04, R-12): Tháng đủ 30 ngày luôn giữ ngày 30 [edge]
 
-- Given hôm nay là 01/01/2024 và danh sách có "Cụ" 30/12 (tháng Chạp năm âm 2023 có 30 ngày, giao thừa là 09/02/2024 theo R-13)
+- Given hôm nay là 01/01/2024 và danh sách có "Cụ" 30/12 (tháng Chạp năm âm 2023 có 30 ngày, giao thừa là 09/02/2024 theo R-13 (US-05))
 - When tôi bấm "Tải file .ics" khi chưa có cờ, rồi bật cờ "ngày hôm sau" và bấm lại
 - Then cả hai file có `DTSTART;VALUE=DATE:20240209` với `UID:gio-30-12-2023-43.1ee5@amlich-ics`, và không file nào có `20240210` cho "Giỗ Cụ"
 
@@ -433,6 +440,7 @@ Quy ước chung cho mọi ca dưới đây:
 
 ### TC-05-9 (US-05, R-6): Xóa mục giỗ cuối khi bộ Tết đang bật [edge]
 
+- Nguồn rule: R-6 (US-02)
 - Given link có "Chú Ba" 5/11 và `presets` là `["tet"]`, ô "Các ngày Tết" đã bật
 - When tôi bấm "Xóa"
 - Then tôi thấy "Chưa có ngày giỗ nào.", nút "Tải file .ics" vẫn bật, ô "Các ngày Tết" vẫn bật, và phần `#` giải mã ra `{"gio": [], "presets": ["tet"]}`
@@ -486,12 +494,14 @@ Quy ước chung cho mọi ca dưới đây:
 
 ### TC-06-7 (US-06, R-29): Tết và rằm cùng ngày [edge]
 
+- Nguồn rule: R-29 (US-07)
 - Given hôm nay là 10/12/2026, bật "Các ngày Tết" và "Rằm và mùng 1"
 - When tôi bấm "Tải file .ics"
 - Then ở ngày `20270206`, `SUMMARY:Mùng 1 Tết` (`UID:tet-2027-mung-1@amlich-ics`) đứng trước `SUMMARY:Mùng 1 tháng 1` (`UID:ram-2027-1-1@amlich-ics`)
 
 ### TC-06-8 (US-06, R-18): Nút tải với ô "Rằm và mùng 1"
 
+- Nguồn rule: R-18 (US-07)
 - Given số ngày giỗ, ô "Các ngày Tết" và ô "Rằm và mùng 1" theo từng dòng của bảng
 - When trang vẽ lại sau mỗi thay đổi
 - Then trạng thái nút đúng như bảng (4 tổ hợp có Rằm bật; 4 tổ hợp Rằm tắt nằm ở TC-07-7)
@@ -579,6 +589,7 @@ Quy ước chung cho mọi ca dưới đây:
 | C | xóa mục cuối, "Các ngày Tết" bật | B |
 | C | thêm mục thứ hai, hoặc xóa khi còn 2 mục | C |
 | bất kỳ | mở link `#v2.eyJ9` | A |
+| bất kỳ | mở từng link trong 4 bản cắt của TC-08-8 | A, hiện "Chưa có ngày giỗ nào.", không thấy "Error" |
 | A | bấm "Tải file .ics" đang tắt (không hợp lệ) | A, không có file nào được tạo |
 | A | bấm "Thêm ngày giỗ" với tên trống (không hợp lệ) | A, hiện "Nhập tên người đã khuất." |
 
@@ -648,6 +659,19 @@ Quy ước chung cho mọi ca dưới đây:
 - When tôi bấm "Tải file .ics", rồi khôi phục `a.click()` và bấm lại
 - Then lần đầu: trang không hiện thông báo lỗi nào (trang không phát hiện được việc bị chặn), vẫn thấy "Ông Nội — 15/7", phần `#` không đổi và nút "Tải file .ics" vẫn bật. Lần hai: `URL.createObjectURL` được gọi lần thứ hai và file `amlich.ics` có 10 dòng "BEGIN:VEVENT".
 
+### TC-07-20 (US-07, R-20): Thẻ CSP chặn yêu cầu ra ngoài
+
+- Given `index.html` sau T-13, chưa có bộ đếm GoatCounter
+- When test đọc phần head của `index.html`, rồi tôi mở trang trên Chrome, thêm "Ông Nội" 15/7 và bấm "Tải file .ics"
+- Then có đúng 1 thẻ meta `http-equiv="Content-Security-Policy"` với `content` đúng bằng `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`; trình duyệt lưu `amlich.ics`, và console có 0 lỗi vi phạm CSP. Khi làm T-14, giá trị mong đợi chỉ được thêm đúng miền đếm của GoatCounter vào `connect-src` và `img-src`; `script-src` vẫn là `'self'` vì file đếm được tự host.
+
+### TC-07-21 (US-07, R-19): Danh sách làm phần # vượt 2MB vẫn tải được file [edge]
+
+- Nguồn rule: R-4 (US-02) và R-21 (US-08), không giới hạn và không cảnh báo
+- Given hôm nay là 10/12/2026, trang chạy trong DOM giả và mở link có 4.500 mục giống nhau, mỗi mục có tên là 100 chữ "ễ", ngày 4/9, không bộ nào bật. Phần `#` dài khoảng 2.058.000 ký tự, dưới trần 2MB (2.097.152 ký tự).
+- When tôi nhập 20.000 lần chữ "ễ" vào "Tên người đã khuất", "5" vào "Ngày âm lịch (1-30)", "11" vào "Tháng âm lịch (1-12)", bấm "Thêm ngày giỗ" rồi bấm "Tải file .ics"
+- Then chuỗi `encodeList` của danh sách mới dài hơn 2.097.152 ký tự (khoảng 2.138.000); danh sách hiện đủ 4.501 mục, mục cuối có "— 5/11"; vùng `role="alert"` rỗng và trang không có cảnh báo nào về độ dài link; tôi nhận 1 file `amlich.ics` có đúng 20 dòng "BEGIN:VEVENT" (10 của mục 4/9 vì UID trùng được gộp, 10 của mục 5/11). Ca này không đòi Chrome mở lại được link đó (Edge cases của 02-prd.md).
+
 ### TC-08-1 (US-08, R-21): Người nhận thấy đúng danh sách
 
 - Given chị Thảo có "Ông Nội" 15/7 và "Bác Hai" 10/3 nhuận cúng cả hai tháng, bật "Các ngày Tết"; phần `#` là `v1.` + base64url của `{"gio": [{"name": "Ông Nội", "day": 15, "month": 7, "leap": false}, {"name": "Bác Hai", "day": 10, "month": 3, "leap": true, "both": true}], "presets": ["tet"]}`
@@ -692,19 +716,19 @@ Quy ước chung cho mọi ca dưới đây:
 
 - Given link A chứa "Ông Nội" 15/7 và "Cụ Tám" ngày 31 tháng 1, `presets` là `["tet", "abc"]`. Ba link B, C, D có cùng `gio` là `[{"name":"Ông Nội","day":15,"month":7,"leap":false}]`, với `presets` lần lượt là `["vulan"]`, `["trungthu"]` và `["vulan", "trungthu"]` (không có `"ram"`).
 - When tôi mở trang với từng link
-- Then link A: tôi thấy "Ông Nội — 15/7", không thấy "Cụ Tám", và `decodeList` trả `presets` là `["tet"]`. Link B, C, D: cả ba lần `decodeList` trả `presets` là `[]`, tôi vẫn thấy "Ông Nội — 15/7" và không thấy "Error".
+- Then link A: tôi thấy "Ông Nội — 15/7", không thấy "Cụ Tám", và `sanitizeList(decodeList(s))` trả `presets` là `["tet"]`. Link B, C, D: cả ba lần `sanitizeList(decodeList(s))` trả `presets` là `[]`, tôi vẫn thấy "Ông Nội — 15/7" và không thấy "Error".
 
 ### TC-08-7 (US-08, R-22): Kiểu sai và mã trùng [edge]
 
 - Given hôm nay là 10/12/2026 và link có ba mục `{"name":"   ","day":5,"month":5,"leap":false}`, `{"name":"Dượng","day":"15","month":7,"leap":false}`, `{"name":"Chú Út","day":8,"month":4,"leap":false}`, `presets` là `["vulan", "tet", "tet"]`
-- When tôi mở trang và gọi `listEvents` với danh sách đã đọc
-- Then tôi thấy "Chú Út — 8/4", không thấy "Dượng"; `decodeList` trả `presets` là `["tet"]`; kết quả có đúng 1 sự kiện ngày `2027-02-06` với tiêu đề "Mùng 1 Tết" và không có "Vu Lan (rằm tháng 7)"
+- When tôi mở trang và gọi `listEvents` với danh sách đã đọc và lọc (`sanitizeList(decodeList(s))`)
+- Then tôi thấy "Chú Út — 8/4", không thấy "Dượng"; `sanitizeList(decodeList(s))` trả `presets` là `["tet"]`; kết quả có đúng 1 sự kiện ngày `2027-02-06` với tiêu đề "Mùng 1 Tết" và không có "Vu Lan (rằm tháng 7)"
 
 ### TC-08-8 (US-08, R-22): Link bị cắt giữa chừng [edge]
 
 - Given chuỗi `v1.…` hợp lệ của TC-08-1, và các bản cắt của nó còn 1, 2, 3 ký tự sau `v1.` cùng bản bỏ ký tự cuối
 - When tôi mở trang với từng bản cắt
-- Then mỗi lần danh sách rỗng hoặc là một danh sách con hợp lệ, không bao giờ thấy lỗi kỹ thuật, và `decodeList` không ném lỗi
+- Then với cả 4 bản cắt (1, 2, 3 ký tự sau `v1.` và bản bỏ ký tự cuối), `decodeList` không ném lỗi và trả đúng `{"gio": [], "presets": []}` (không cứu một phần danh sách); danh sách trên trang không có mục nào và không thấy "Error". Câu rỗng của trạng thái này (bảng US-08 của 02-prd.md) được kiểm ở TC-07-8 (T-12).
 
 ### TC-08-9 (US-08, R-22): Cờ sai điều kiện bị coi là tắt [edge]
 
@@ -814,6 +838,18 @@ Quy ước chung cho mọi ca dưới đây:
 - When workflow `pages` chạy
 - Then job đỏ, bước deploy không chạy, và `https://dioletone.github.io/amlich-ics/feeds/tet.ics` vẫn trả bản có `DTSTAMP` bắt đầu bằng `20270101T`
 
+### TC-10-10 (US-11, R-27): Lịch rằm sau lần chạy hẹn ngày 01/01/2027
+
+- Given lịch hẹn ngày 01/01/2027 chạy thành công
+- When tôi mở `feeds/ram.ics`
+- Then `DTSTAMP` bắt đầu bằng `20270101T` và `VEVENT` đầu tiên có `DTSTART;VALUE=DATE:20270108`
+
+### TC-10-11 (US-11, R-27): Chỉ lịch rằm quá cũ thì smoke vẫn đỏ [edge]
+
+- Given `DTSTAMP` của `feeds/tet.ics` là `20270101T000000Z` và `DTSTAMP` của `feeds/ram.ics` là `20260101T000000Z`
+- When smoke test chạy ngày 05/02/2027 (`feeds/ram.ics` cũ 400 ngày), rồi ngày 06/02/2027 (`feeds/ram.ics` cũ 401 ngày)
+- Then lần đầu smoke xanh; lần sau smoke đỏ với "feeds/ram.ics cũ hơn 400 ngày" và không có thông báo nào về `feeds/tet.ics`
+
 ### TC-10-7 (US-12, R-28): Đường dẫn "Thêm vào Apple"
 
 - Given trang tiếng Việt đã mở
@@ -831,3 +867,9 @@ Quy ước chung cho mọi ca dưới đây:
 - Given trang tiếng Việt đã mở
 - When tôi xem dòng "Rằm và mùng 1"
 - Then đường dẫn "Thêm vào Google" có `href` là `https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fdioletone.github.io%2Famlich-ics%2Ffeeds%2Fram.ics`, và địa chỉ "https://dioletone.github.io/amlich-ics/feeds/ram.ics" hiện nguyên văn cạnh câu "Không mở được? Sao chép địa chỉ này, dán vào mục thêm lịch từ URL:"
+
+### TC-10-12 (US-12, R-28): Gợi ý tránh trùng ngày Tết giữa hai lịch [edge]
+
+- Given trang tiếng Việt đã mở, có phần "Lịch dựng sẵn", ô "Các ngày Tết" đang tắt
+- When tôi xem ô "Các ngày Tết" ở vùng "Thêm vào file", rồi bật ô đó
+- Then trước và sau khi bật, ngay dưới ô tôi thấy "Nếu đã đăng ký lịch Tết dựng sẵn, không cần bật ô này."; gợi ý không chặn việc bật: ô được đánh dấu và nút "Tải file .ics" bật
