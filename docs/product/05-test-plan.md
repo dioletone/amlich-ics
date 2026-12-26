@@ -4,12 +4,12 @@ Quy ước chung cho mọi ca dưới đây:
 
 - "Hôm nay" và mọi thời điểm là giờ Asia/Ho_Chi_Minh (UTC+7), trừ khi ghi rõ UTC. Ngày dương viết DD/MM/YYYY, ngày âm viết d/m. Mọi ngày trong ca lấy nguyên văn từ ví dụ của 02-prd.md hoặc suy ra trực tiếp từ chúng (ví dụ rằm tháng 7 năm 2026 là 27/08/2026 theo R-16 (US-06)).
 - Ca mô-đun gọi hàm trực tiếp bằng `node --test`. Ca trang chạy trong DOM giả của `tests/page.test.mjs` với đồng hồ giả. Ca "trang thật" chạy bằng smoke Playwright (`tests/smoke/site.spec.mjs`) trên `https://dioletone.github.io/amlich-ics/`.
-- `[edge]` đánh dấu ca biên hoặc ca đặc biệt lấy từ bảng Edge cases của 02-prd.md. Ca "Thuộc tính" (property) chạy trên mọi ngày của một khoảng, hoặc trên mẫu ngẫu nhiên có seed cố định ghi trong file test, để kết quả lặp lại được.
+- `[edge]` đánh dấu ca biên hoặc ca đặc biệt lấy từ bảng Edge cases của 02-prd.md. Hai dòng của bảng đó ghi N/A ("Hết thời gian chờ / lỗi một phần khi gọi máy chủ" và "Năm nhập vào") không có ca, vì trang không gọi máy chủ với dữ liệu người dùng và người dùng không nhập năm. Ca "Thuộc tính" (property) chạy trên mọi ngày của một khoảng, hoặc trên mẫu ngẫu nhiên có seed cố định ghi trong file test, để kết quả lặp lại được.
 - File `tests/acceptance/issue-9-amlich.test.mjs` bị khóa trong `.loop/locked-tests.txt`. Không ca nào sửa file đó; ca mới nằm trong file test khác. Các test khóa issue-8, issue-20, issue-39 cũng giữ nguyên (O-10): quy tắc lọc R-22 nằm trong hàm riêng `sanitizeList` (share.js) chạy sau `decodeList`; ô "ngày hôm sau" đặt ngoài thẻ form `#gio-form`; file đếm GoatCounter được tự host trong repo.
 - Khi một ca trích rule của story khác, phần thân ca ghi rule kèm story sở hữu nó theo 02-prd.md, dạng "R-6 (US-02)"; tiêu đề ca chỉ ghi US của task sở hữu và mã rule. Trong backlog.json, `rules` của một task chỉ gồm rule thuộc story `ac` của nó; rule của story khác (R-18 (US-07), R-29 (US-07) ở T-15) được ghi trong `title` của task.
-- Nền đã có trên main trước T-1 (theo mục "Khoảng cách với mã hiện tại" của 04-architecture.md): form thêm giỗ (nhập sai thì bỏ qua, không báo gì), mục "Tên — d/m" có "Lần tới:" và nút "Xóa", link `#v1.` cho `name`, `day`, `month`, `leap`, `both`, các hàm `listEvents`, `gioEvents`, `tetEvents`, `ramEvents`, `buildIcs`, ô "Nhắc trước mỗi sự kiện" (mặc định "Không nhắc"), nút đổi ngôn ngữ và `pickLang`. Mỗi ca chỉ dựa vào nền này và vào các task trong `depends` (trực tiếp hoặc gián tiếp) của task sở hữu nó trong backlog.json. US của mỗi ca trùng với `ac` của task sở hữu.
+- Nền đã có trên main trước T-1 (theo mục "Khoảng cách với mã hiện tại" của 04-architecture.md): form thêm giỗ (nhập sai thì bỏ qua, không báo gì), mục "Tên — d/m" có "Lần tới:", nút "Xóa" và các nhãn "(tháng nhuận)", "(cả hai tháng)" (khóa `leapMonth`, `gioBothMark` đã có trong `i18n.js`; T-8 kiểm đủ các tổ hợp của hai nhãn này), link `#v1.` cho `name`, `day`, `month`, `leap`, `both`, các hàm `listEvents`, `gioEvents`, `tetEvents`, `ramEvents`, `buildIcs`, ô "Nhắc trước mỗi sự kiện" (mặc định "Không nhắc"), nút đổi ngôn ngữ và `pickLang`. Mỗi ca chỉ dựa vào nền này và vào các task trong `depends` (trực tiếp hoặc gián tiếp) của task sở hữu nó trong backlog.json. US của mỗi ca trùng với `ac` của task sở hữu.
 - Ca đã bỏ vẫn giữ ID và mang nhãn "retired". TC-02-15 chuyển thành TC-05-9 (task sở hữu T-10, US-05). TC-07-18 chuyển thành TC-06-7 (task sở hữu T-15, US-06).
-- Phạm vi: TC-06-x, TC-09-x, TC-10-x và các task T-15 đến T-21 (M4, M5) thuộc story Nice-to-have, hoãn sau vòng này (02-prd.md). Các ca này được viết sẵn để làm sau, không chạy trong vòng này.
+- Phạm vi: TC-06-x, TC-09-x, TC-10-x và các task T-15 đến T-21 (M4, M5) thuộc story Nice-to-have, hoãn sau vòng này (02-prd.md). Các ca này được viết sẵn để làm sau, không chạy trong vòng này. T-22 (M3) thuộc MVP: nó tách từ T-12 (T-12 giữ R-18, T-22 nhận R-19) nên mang số mới, và đứng ngay sau T-12 trong backlog.json.
 
 ## Test cases
 
@@ -53,7 +53,7 @@ Quy ước chung cho mọi ca dưới đây:
 
 - Given mọi ngày dương d từ 01/01/2019 đến 31/12/2036, gồm 29/02/2020, 29/02/2024, 29/02/2028, 29/02/2032, 29/02/2036 và mọi ngày 31/12
 - When gọi `solarToLunar(d)` rồi `lunarToSolar(day, month, year, leap)` của kết quả
-- Then (a) kết quả quay về đúng d; (b) ngày âm của d+1 bằng ngày âm của d cộng 1, hoặc bằng 1 khi sang tháng mới; (c) mỗi tháng âm dài 29 hoặc 30 ngày; (d) mỗi năm âm có 12 hoặc 13 tháng, và năm 13 tháng có đúng một tháng mang `leap: true`; (e) mùng 1 tháng 1 âm luôn rơi từ 21/01 đến 20/02 dương lịch
+- Then (a) kết quả quay về đúng d; (b) ngày âm của d+1 bằng ngày âm của d cộng 1, hoặc bằng 1 khi sang tháng mới; (c) mỗi tháng âm nằm trọn trong khoảng dài 29 hoặc 30 ngày; (d) mỗi năm âm nằm trọn trong khoảng (2019 đến 2035; bỏ năm âm 2018 và 2036 vì bị cắt ở hai đầu) có 12 hoặc 13 tháng, và năm 13 tháng có đúng một tháng mang `leap: true`; (e) mùng 1 tháng 1 âm luôn rơi từ 21/01 đến 20/02 dương lịch
 
 ### TC-01-8 (US-01, R-1): Khung chạy được trên trang thật
 
@@ -184,8 +184,8 @@ Quy ước chung cho mọi ca dưới đây:
 ### TC-02-18 (US-02, R-7): Tên hiện nguyên văn, không thành HTML [edge]
 
 - Given danh sách trống
-- When tôi thêm "Bà & Ông" 1/1, rồi thêm "Chú" 2/1
-- Then tôi thấy "Bà & Ông — 1/1" (không thấy "&amp;") và "Chú — 2/1" là chữ thường, trong danh sách không có phần tử `b` nào
+- When tôi thêm "Bà & Ông" 1/1, rồi thêm 2/1 với tên H là chữ "Chú" nằm giữa thẻ HTML mở và thẻ đóng của phần tử `b` (gõ đủ các dấu U+003C và U+003E)
+- Then tôi thấy "Bà & Ông — 1/1" (không thấy "&amp;"); `textContent` của mục thứ hai chứa nguyên văn H rồi " — 2/1", kể cả các dấu U+003C và U+003E; trong danh sách không có phần tử `b` nào
 
 ### TC-02-19 (US-02, R-7): Gấp dòng tên dài không cắt đôi ký tự [edge]
 
@@ -220,7 +220,7 @@ Quy ước chung cho mọi ca dưới đây:
 - When tôi mở trang
 - Then tôi thấy "Ông Nội — 15/7" (ngày âm dạng `d/m`) và "Next: 16/08/2027" (ngày dương dạng `DD/MM/YYYY`); không thấy "7/15", "08/16/2027" hay "Lần tới:"
 
-### TC-03-1 (US-03, R-8): File 10 năm cho một ngày giỗ
+### TC-03-1 (US-03, R-8): File 10 năm cho một ngày giỗ [edge]
 
 - Given hôm nay là 10/12/2026, N = 10 và danh sách chỉ có "Ông Nội" 15/7
 - When tôi bấm "Tải file .ics"
@@ -295,6 +295,18 @@ Quy ước chung cho mọi ca dưới đây:
 - Given hôm nay là 10/12/2026 và danh sách có "Ông Nội" 15/7 và "Bà Nội" 30/3
 - When tôi bấm "Tải file .ics"
 - Then file có 0 dòng chứa `RRULE` và 0 dòng chứa `RSCALE`, và có đúng 20 dòng "BEGIN:VEVENT" (mỗi lần cúng là một `VEVENT`)
+
+### TC-03-12 (US-03, R-8): Máy ở Melbourne đã sang ngày mới, Việt Nam thì chưa [edge]
+
+- Nguồn rule: R-2 (US-01) cho "Hôm nay", R-5 (US-02) cho "Lần tới:"
+- Given máy đặt múi giờ Australia/Melbourne, N = 10, không bật bộ nào, thời điểm và link theo từng dòng của bảng (dòng 1 là giờ mùa hè UTC+11, dòng 2 là giờ chuẩn UTC+10)
+- When tôi mở trang rồi bấm "Tải file .ics"
+- Then trang và file đúng như bảng: cả ba giá trị theo ngày ở Việt Nam, không theo ngày của máy; mỗi file có đúng 10 dòng "BEGIN:VEVENT", mọi `DTSTART` có dạng `DTSTART;VALUE=DATE:YYYYMMDD` (không có giờ, không có `TZID`)
+
+| Thời điểm UTC | Giờ Việt Nam | Giờ Melbourne | Link có | Hôm nay theo âm lịch | Lần tới | `DTSTART` đầu tiên | Mọi `DTSTART` nhỏ hơn |
+|---|---|---|---|---|---|---|---|
+| 07/02/2027 16:30 | 07/02/2027 23:30 | 08/02/2027 03:30 | "Thầy" 2/1 | 2/1/2027 | 07/02/2027 | `20270207` | `20370207` |
+| 16/08/2027 16:30 | 16/08/2027 23:30 | 17/08/2027 02:30 | "Ông Nội" 15/7 | 15/7/2027 | 16/08/2027 | `20270816` | `20370816` |
 
 ### TC-04-1 (US-04, R-10): Giỗ tháng nhuận cúng ở tháng thường
 
@@ -548,7 +560,7 @@ Quy ước chung cho mọi ca dưới đây:
 | `"xx"` (giá trị lạ) | "vi-VN" | vi |
 | bị chặn (`SecurityError`) | "vi-VN" | vi |
 
-### TC-07-5 (US-07, R-18): Nút tải tắt khi trống
+### TC-07-5 (US-07, R-18): Nút tải tắt khi trống [edge]
 
 - Given danh sách trống và không bật bộ nào
 - When tôi mở trang
@@ -641,7 +653,7 @@ Quy ước chung cho mọi ca dưới đây:
 - When tôi nhập "Ông Nội", "15", "7", bấm "Thêm ngày giỗ", bấm "English" rồi bấm "Download .ics file"
 - Then tôi thấy "Ông Nội — 15/7" và "Add giỗ", trình duyệt lưu `amlich.ics`, và không có lỗi mạng nào hiện ra
 
-### TC-07-17 (US-07, R-19): Hiệu năng 20 giỗ + Tết + rằm
+### TC-07-17 (US-07, R-19): Hiệu năng 20 giỗ + Tết + rằm [edge]
 
 - Given 20 ngày giỗ khác nhau, `presets` là `["tet", "ram"]`, `years: 10`, Chrome máy tính. Ca gọi thẳng `listEvents` ở mô-đun, và `ramEvents` đã có trong nền (MOD-3 không có khoảng cách với mã hiện tại), nên không cần ô "Rằm và mùng 1" của T-15.
 - When đo `performance.now()` quanh `listEvents` + `buildIcs` 5 lần
@@ -672,10 +684,16 @@ Quy ước chung cho mọi ca dưới đây:
 - When tôi nhập 20.000 lần chữ "ễ" vào "Tên người đã khuất", "5" vào "Ngày âm lịch (1-30)", "11" vào "Tháng âm lịch (1-12)", bấm "Thêm ngày giỗ" rồi bấm "Tải file .ics"
 - Then chuỗi `encodeList` của danh sách mới dài hơn 2.097.152 ký tự (khoảng 2.138.000); danh sách hiện đủ 4.501 mục, mục cuối có "— 5/11"; vùng `role="alert"` rỗng và trang không có cảnh báo nào về độ dài link; tôi nhận 1 file `amlich.ics` có đúng 20 dòng "BEGIN:VEVENT" (10 của mục 4/9 vì UID trùng được gộp, 10 của mục 5/11). Ca này không đòi Chrome mở lại được link đó (Edge cases của 02-prd.md).
 
+### TC-07-22 (US-07, R-20): Mất mạng trước khi mở trang lần đầu [edge]
+
+- Given Playwright Chromium tạo một browser context mới (chưa từng mở trang, bộ nhớ đệm trống) và đặt `context.setOffline(true)`
+- When tôi mở `https://dioletone.github.io/amlich-ics/`; rồi đặt `context.setOffline(false)` và mở lại
+- Then lần đầu `page.goto` ném lỗi mạng của chính trình duyệt, chứa `net::ERR_INTERNET_DISCONNECTED`, và không có phần nào của trang hiện ra (không thấy "Âm lịch ICS"); lần hai phản hồi có mã HTTP 200, và `navigator.serviceWorker.getRegistrations()` trả mảng rỗng (sản phẩm không có service worker, không có chế độ ngoại tuyến)
+
 ### TC-08-1 (US-08, R-21): Người nhận thấy đúng danh sách
 
 - Given chị Thảo có "Ông Nội" 15/7 và "Bác Hai" 10/3 nhuận cúng cả hai tháng, bật "Các ngày Tết"; phần `#` là `v1.` + base64url của `{"gio": [{"name": "Ông Nội", "day": 15, "month": 7, "leap": false}, {"name": "Bác Hai", "day": 10, "month": 3, "leap": true, "both": true}], "presets": ["tet"]}`
-- When anh Minh mở URL đó trên máy đặt múi giờ Australia/Melbourne
+- When anh Minh mở URL đó trên máy đặt múi giờ Australia/Melbourne (ca này chỉ kiểm danh sách; các ngày tính theo UTC+7 trên máy ở Melbourne được kiểm ở TC-03-12, thuộc T-7)
 - Then anh thấy "Ông Nội — 15/7" rồi "Bác Hai — 10/3", "(cả hai tháng)", và `decodeList` trả `presets` là `["tet"]`
 
 ### TC-08-2 (US-08, R-21): Link sau khi xóa mục cuối [edge]
@@ -736,7 +754,7 @@ Quy ước chung cho mọi ca dưới đây:
 - When tôi mở trang
 - Then tôi thấy đủ ba mục "Bác Hai — 10/3", "Mợ — 18/8", "Anh Cả — 15/8" theo thứ tự đó; không mục nào có "(tháng nhuận)", "(cả hai tháng)" hay "(ngày hôm sau)"
 
-### TC-08-10 (US-08, R-23): Link cũ không có `both`
+### TC-08-10 (US-08, R-23): Link cũ không có `both` [edge]
 
 - Given link có mục `{"name":"Bác Hai","day":10,"month":3,"leap":true}`
 - When tôi mở trang, rồi thêm "Chú Ba" 5/11
@@ -873,3 +891,9 @@ Quy ước chung cho mọi ca dưới đây:
 - Given trang tiếng Việt đã mở, có phần "Lịch dựng sẵn", ô "Các ngày Tết" đang tắt
 - When tôi xem ô "Các ngày Tết" ở vùng "Thêm vào file", rồi bật ô đó
 - Then trước và sau khi bật, ngay dưới ô tôi thấy "Nếu đã đăng ký lịch Tết dựng sẵn, không cần bật ô này."; gợi ý không chặn việc bật: ô được đánh dấu và nút "Tải file .ics" bật
+
+### TC-10-13 (US-12, R-28): Ứng dụng lịch không lấy được feeds/tet.ics [edge]
+
+- Given ca làm tay, vì đây là hành vi của ứng dụng bên thứ ba: iPhone đã đăng ký `feeds/tet.ics` (tạo ngày 01/01/2027) bằng "Thêm vào Apple", và Apple Calendar đang hiện "Mùng 1 Tết" ngày 06/02/2027
+- When tôi bật chế độ máy bay, làm mới lịch trong Apple Calendar, rồi xem ngày 06/02/2027
+- Then "Mùng 1 Tết" vẫn hiện đúng 1 lần ở ngày 06/02/2027 (ứng dụng giữ bản đã lấy trước đó); ghi đạt hoặc không đạt vào PR của T-21. Outlook có thể cập nhật chậm hơn 24 giờ (00-research.md), nên ca này không đo thời gian làm mới
