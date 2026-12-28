@@ -17,3 +17,4 @@ f319512b11671fa86317098ceffac254bbd0ec7de7c51e410e1a54070432c244  tests/acceptan
 daa9078eabb920d68e9330fa0459efd00ad8ec60f5ad3c9c6c06fd27246ebe8c  tests/acceptance/issue-39-both-checkbox.test.mjs
 5f388a302b8693c9487734e604685b72929ec878ce0890c5b17e870c9801d665  tests/acceptance/issue-40-reminder.test.mjs
 b79b960eea7813cf952ab79c0caaacf99d2ad9e5796565956f04ce1ad1972299  tests/acceptance/issue-42-copy-link.test.mjs
+b6ad2d19588de5fb2dc70c55c1b7c799d7669b8361c6fb192f628cbb96d88748  tests/acceptance/issue-43-solar-fill.test.mjs
