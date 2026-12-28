@@ -145,14 +145,6 @@ document.getElementById("gio-form")?.addEventListener("submit", (ev) => {
   location.hash = encodeList(list);
   renderGio();
 });
-document.getElementById("gio-solar")?.addEventListener("change", (ev) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ev.currentTarget?.value ?? ev.target.value);
-  if (!m) return;
-  const l = solarToLunar(Number(m[3]), Number(m[2]), Number(m[1]));
-  document.getElementById("gio-day").value = String(l.day);
-  document.getElementById("gio-month").value = String(l.month);
-  document.getElementById("gio-leap").checked = l.leap;
-});
 window.addEventListener("hashchange", () => {
   if (location.hash.replace(/^#/, "") !== encodeList(list)) loadFromHash();
 });
