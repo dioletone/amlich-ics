@@ -69,11 +69,7 @@ function renderGio() {
     ul.append(li);
   }
   const btn = document.getElementById("download-ics");
-  const empty = list.gio.length === 0 && list.presets.length === 0;
-  if (btn) btn.disabled = empty;
-  const copy = document.getElementById("copy-link");
-  if (copy) copy.disabled = empty;
-  showCopyStatus(null); // a message about the previous list would be misleading
+  if (btn) btn.disabled = list.gio.length === 0 && list.presets.length === 0;
   applyLang(document, lang);
 }
 
@@ -101,27 +97,6 @@ function downloadIcs() {
   URL.revokeObjectURL(url);
 }
 
-/** Show a translated message (by i18n key) in the polite live region; null clears it. */
-function showCopyStatus(key) {
-  const status = document.getElementById("copy-status");
-  if (!status) return;
-  status.textContent = "";
-  if (!key) return status.removeAttribute("data-i18n");
-  status.setAttribute("data-i18n", key); // lets a language switch re-translate it
-  applyLang(document, lang);
-}
-
-async function copyLink() {
-  showCopyStatus(null); // so a repeated message is announced again
-  if (!navigator.clipboard?.writeText) return showCopyStatus("copyUnavailable");
-  try {
-    await navigator.clipboard.writeText(location.href);
-  } catch {
-    return showCopyStatus("copyFailed");
-  }
-  showCopyStatus("copyDone");
-}
-
 function loadFromHash() {
   list = decodeList(location.hash.replace(/^#/, ""));
   renderGio();
@@ -145,14 +120,6 @@ document.getElementById("gio-form")?.addEventListener("submit", (ev) => {
   location.hash = encodeList(list);
   renderGio();
 });
-document.getElementById("gio-solar")?.addEventListener("change", (ev) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ev.currentTarget?.value ?? ev.target.value);
-  if (!m) return;
-  const l = solarToLunar(Number(m[3]), Number(m[2]), Number(m[1]));
-  document.getElementById("gio-day").value = String(l.day);
-  document.getElementById("gio-month").value = String(l.month);
-  document.getElementById("gio-leap").checked = l.leap;
-});
 window.addEventListener("hashchange", () => {
   if (location.hash.replace(/^#/, "") !== encodeList(list)) loadFromHash();
 });
@@ -164,4 +131,3 @@ document.getElementById("lang-toggle")?.addEventListener("click", () => {
 });
 
 document.getElementById("download-ics")?.addEventListener("click", downloadIcs);
-document.getElementById("copy-link")?.addEventListener("click", copyLink);

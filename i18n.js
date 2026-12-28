@@ -17,7 +17,6 @@ export const strings = {
     ramTrungThu: "Trung Thu (rằm tháng 8)",
     ramLeap: "{n} nhuận",
     gioName: "Tên người đã khuất",
-    gioSolar: "Ngày mất (dương lịch, không bắt buộc)",
     gioDay: "Ngày âm lịch (1-30)",
     gioMonth: "Tháng âm lịch (1-12)",
     gioLeap: "Tháng nhuận",
@@ -32,10 +31,6 @@ export const strings = {
     reminder3: "Trước 3 ngày",
     reminder7: "Trước 7 ngày",
     downloadIcs: "Tải file .ics",
-    copyLink: "Sao chép liên kết",
-    copyDone: "Đã sao chép liên kết",
-    copyUnavailable: "Trình duyệt này không hỗ trợ sao chép tự động. Hãy sao chép liên kết từ thanh địa chỉ.",
-    copyFailed: "Trình duyệt không cho phép sao chép liên kết. Hãy sao chép từ thanh địa chỉ.",
   },
   en: {
     title: "Âm lịch ICS",
@@ -54,7 +49,6 @@ export const strings = {
     ramTrungThu: "Mid-Autumn Festival (15th of the 8th lunar month)",
     ramLeap: "{n} (leap)",
     gioName: "Name",
-    gioSolar: "Solar date of passing (optional)",
     gioDay: "Lunar day (1-30)",
     gioMonth: "Lunar month (1-12)",
     gioLeap: "Leap month",
@@ -69,10 +63,6 @@ export const strings = {
     reminder3: "3 days before",
     reminder7: "7 days before",
     downloadIcs: "Download .ics file",
-    copyLink: "Copy link",
-    copyDone: "Link copied",
-    copyUnavailable: "This browser does not support copying. Copy the link from the address bar instead.",
-    copyFailed: "The browser did not allow copying. Copy the link from the address bar instead.",
   },
 };
 
