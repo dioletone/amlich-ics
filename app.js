@@ -69,7 +69,11 @@ function renderGio() {
     ul.append(li);
   }
   const btn = document.getElementById("download-ics");
-  if (btn) btn.disabled = list.gio.length === 0 && list.presets.length === 0;
+  const empty = list.gio.length === 0 && list.presets.length === 0;
+  if (btn) btn.disabled = empty;
+  const copy = document.getElementById("copy-link");
+  if (copy) copy.disabled = empty;
+  showCopyStatus(null); // a message about the previous list would be misleading
   applyLang(document, lang);
 }
 
@@ -95,6 +99,27 @@ function downloadIcs() {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+/** Show a translated message (by i18n key) in the polite live region; null clears it. */
+function showCopyStatus(key) {
+  const status = document.getElementById("copy-status");
+  if (!status) return;
+  status.textContent = "";
+  if (!key) return status.removeAttribute("data-i18n");
+  status.setAttribute("data-i18n", key); // lets a language switch re-translate it
+  applyLang(document, lang);
+}
+
+async function copyLink() {
+  showCopyStatus(null); // so a repeated message is announced again
+  if (!navigator.clipboard?.writeText) return showCopyStatus("copyUnavailable");
+  try {
+    await navigator.clipboard.writeText(location.href);
+  } catch {
+    return showCopyStatus("copyFailed");
+  }
+  showCopyStatus("copyDone");
 }
 
 function loadFromHash() {
@@ -131,3 +156,4 @@ document.getElementById("lang-toggle")?.addEventListener("click", () => {
 });
 
 document.getElementById("download-ics")?.addEventListener("click", downloadIcs);
+document.getElementById("copy-link")?.addEventListener("click", copyLink);
